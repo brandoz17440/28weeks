@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>28 Weeks Of Legislation</title>
+<meta name="claude:search" content="28 Weeks Of Legislation as a phone app: a searchable field guide to WA legislation. Search by word, section, drug or infringement code, open offence cards, read rights and requirements in large text, step through No Authority to Drive outcomes and look up drug Schedules. Green and white, with a search bar at the top and tabs at the bottom.">
+<meta name="description" content="Searchable field guide to WA legislation. Works offline once saved to the Home Screen.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#164A33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="28 Weeks">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script>
+/* Appearance and text size, applied before first paint. */
+(function () {
+  var d = {}, r = document.documentElement;
+  try { d = JSON.parse(localStorage.getItem('28w') || '{}') || {}; } catch (e) {}
+  if (d.theme === 'light' || d.theme === 'dark') r.setAttribute('data-theme', d.theme);
+  if (d.size === 'l' || d.size === 'xl') r.setAttribute('data-size', d.size);
+})();
+</script>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand" id="brand">
+    <svg class="chev" viewBox="380 40 610 320" aria-hidden="true"><path d="M410 50l150 150-150 150h46l150-150L456 50z" fill="#B9DFC9"/><path d="M530 50l150 150-150 150h52l150-150L582 50z" fill="#63B98B"/><path d="M650 50l150 150-150 150h58l150-150L708 50z" fill="#2E8B5E"/><path d="M770 50l150 150-150 150h64l150-150L834 50z" fill="#1D6B48"/></svg>
+    <p class="wm"><b>28 WEEKS</b><span>OF LEGISLATION</span></p>
+  </div>
+  <div class="bar">
+    <button class="ic" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <form class="find" id="find" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="q" type="search" placeholder="Search the guide" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search the guide">
+      <button class="ic" id="clear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </form>
+  </div>
+</header>
+<main id="view" tabindex="-1"><p class="empty">Opening the guide.</p><noscript><p class="empty">This app needs JavaScript.</p></noscript></main>
+<nav class="tabs" aria-label="Main">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5"/></svg>Home</a>
+  <a href="#chapters" data-tab="chapters"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>Chapters</a>
+  <a href="#offences" data-tab="offences"><svg viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg>Offences</a>
+  <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>Saved</a>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

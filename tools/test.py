@@ -1,0 +1,30 @@
+import sys; sys.path.insert(0,'tools')
+from shots import *
+import json
+G=json.load(open('data/guide.json')); ids=[e['id'] for e in G['entries']]+[c['id'] for c in G['chapters']]+['home','chapters','offences','saved','rights','drive','drugs','about']
+from bs4 import BeautifulSoup; import re
+nz=lambda s: re.sub(r'\s+','',s)
+with sync_playwright() as p:
+    b=p.chromium.launch(channel='chrome')
+    for w,size in ((320,'xl'),(375,None),(430,None)):
+        cx=b.new_context(viewport={'width':w,'height':700},service_workers='block'); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)))
+        if size: pg.add_init_script("localStorage.setItem('28w',JSON.stringify({size:'xl'}))")
+        pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools')
+        r=pg.evaluate("""async ids=>{const bad=[],txt={};for(const i of ids){location.hash=i;await new Promise(r=>{addEventListener('hashchange',r,{once:true});setTimeout(r,60)});if(document.documentElement.scrollWidth>innerWidth)bad.push([i,document.documentElement.scrollWidth]);const c=document.querySelector('.card'),d=document.querySelector('#doc');if(d)txt[i]=[(c?c.textContent:''),d.textContent]}return {bad,txt}}""",ids)
+        print(w,size,'pages',len(ids),'too wide',len(r['bad']),r['bad'][:8],'errors',er)
+        if w==375:
+            miss=0
+            for e in G['entries']:
+                src=nz(BeautifulSoup(e['h'],'lxml').get_text()); c,d=r['txt'][e['id']]; o=e.get('o',{})
+                want=[src] if 'b' not in o else [nz(BeautifulSoup(o['b'],'lxml').get_text())]
+                if nz(d)!=want[0] or (o.get('p') and nz(BeautifulSoup(o['p'],'lxml').get_text()) not in nz(c)): miss+=1; print('TEXT',e['id'])
+            print('entries whose text on screen matches the guide:',len(G['entries'])-miss,'/',len(G['entries']))
+        cx.close()
+    # offline: load once, cut the network, open cold
+    cx=b.new_context(viewport={'width':390,'height':844}); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(1200)
+    print('stored files',pg.evaluate("caches.keys().then(async k=>{const c=await caches.open(k[0]);return [k,(await c.keys()).length]})"))
+    pg.close(); cx.set_offline(True); srv.shutdown(); srv.server_close()
+    pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/#drugs'); pg.wait_for_selector('#dl li'); pg.fill('#q','s.70 cia'); pg.wait_for_timeout(300)
+    print('offline search:',pg.evaluate("[...document.querySelectorAll('.row b')].slice(0,3).map(x=>x.textContent)"),pg.evaluate("document.fonts.check('16px \"Atkinson Hyperlegible Next\"')"))
+    pg.click('.rows a'); pg.wait_for_timeout(200); pg.click('[data-do=save]'); pg.reload(); pg.wait_for_selector('.acts'); print('saved survives reload:',pg.inner_text('[data-do=save]')); pg.click('#back'); pg.wait_for_timeout(200); print('back returns to:',pg.evaluate('location.hash'))
+    b.close()

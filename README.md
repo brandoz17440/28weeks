@@ -1,0 +1,35 @@
+# 28 Weeks Of Legislation
+
+Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not endorsed by WAPOL.
+
+## What it does
+- Searches the whole guide by word, section (`s.68 CIA`), drug or infringement code (`703`). Common slang and misspellings work.
+- Offence cards: penalty, infringement and arrest for 244 offences.
+- Rights and requirements: caution, s.28, s.30, s.31, s.70, s.72, s.137/138, breath test requirements and orders in large text.
+- No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
+- Drug lookup: 57 substances with Schedule and offence section.
+- Works with no signal after the first visit.
+
+## Use on an iPhone
+Open the link in Safari, tap Share, then **Add to Home Screen**. Open it once from the new icon while you have signal.
+
+## Privacy
+Nothing searched, ticked or saved leaves the phone. Saved and recent entries, text size and colours sit in the browser's own storage. There are no accounts, no analytics and no AI answers.
+
+## Files
+- `data/guide.json`: every chapter, entry, offence card, licence outcome and drug. One record per line.
+- `js/search.js`: search, Act abbreviations and the slang list (`SAME`).
+- `js/app.js`: screens and tools.
+- `sw.js`: offline copy.
+- `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`.
+
+## Release an update
+1. Change the content.
+2. Change `VERSION` in `sw.js` and `BUILD` in `js/app.js`.
+3. Push. Phones download the new version the next time they open the app with signal, then show an **Update** button.
+
+## Arrest line on offence cards
+The app applies s.128 CIA to the penalty in the guide: 5 years or more is a serious offence (s.128(1)(a)), and anything less falls under s.128(3). Offences listed in s.128(1)(b) to (d) and offences with their own arrest section (such as s.49(3) RTA) are set by hand in `tools/build_data.py`.
+
+## Fonts
+Atkinson Hyperlegible Next and Montserrat, both under the SIL Open Font License (`fonts/`).
