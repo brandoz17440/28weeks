@@ -20,6 +20,17 @@ with sync_playwright() as p:
                 if nz(d)!=want[0] or (o.get('p') and nz(BeautifulSoup(o['p'],'lxml').get_text()) not in nz(c)): miss+=1; print('TEXT',e['id'])
             print('entries whose text on screen matches the guide:',len(G['entries'])-miss,'/',len(G['entries']))
         cx.close()
+    # pinch and double tap must not zoom; motion must run, finish, never widen the page, and stop when Reduce Motion is on
+    for rm in ('no-preference','reduce'):
+        cx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion=rm,service_workers='block'); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); cd=cx.new_cdp_session(pg); seen=[]
+        for sel in ('.tools a >> nth=1','.opts button >> nth=2','.opts button >> nth=0','.path button >> nth=0','.tabs a >> nth=1','.rows a >> nth=7','.rows a >> nth=9','#back','#back','.tabs a >> nth=2','.tabs a >> nth=0'):
+            pg.click(sel); pg.wait_for_timeout(60); seen.append(pg.evaluate("[document.getAnimations().filter(a=>a.playState==='running').length,document.documentElement.scrollWidth>innerWidth]"))
+        pg.wait_for_timeout(1100); print('motion',rm,'running after each tap',[x[0] for x in seen],'too wide',any(x[1] for x in seen),'left running',pg.evaluate("document.getAnimations().length"))
+        if rm=='reduce':
+            for i in ('home','ss-trespass','ss-disqualified-suspended'):
+                pg.evaluate("x=>{location.hash=x}",i); pg.wait_for_timeout(150); cd.send('Input.synthesizePinchGesture',{'x':200,'y':400,'scaleFactor':3,'relativeSpeed':800}); pg.touchscreen.tap(200,300) if i=='home' else None
+                print('zoom after a pinch on',i,pg.evaluate("visualViewport.scale"))
+        cx.close()
     # offline: load once, cut the network, open cold
     cx=b.new_context(viewport={'width':390,'height':844}); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(1200)
     print('stored files',pg.evaluate("caches.keys().then(async k=>{const c=await caches.open(k[0]);return [k,(await c.keys()).length]})"))

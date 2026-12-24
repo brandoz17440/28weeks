@@ -9,6 +9,9 @@ Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not e
 - No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
 - Drug lookup: 57 substances with Schedule and offence section.
 - Works with no signal after the first visit.
+- Colour shows the subject: blue powers and rights, green crime, purple drugs and liquor, orange road, pink people. Inside an entry: gold penalty, blue infringement and words to say, red serious offence or "must not", green defence, grey note.
+- Emphasis (`dress` in `js/app.js`) marks words already in the guide: must, must not, reasonable suspicion, time limits, and the closing "and" / "or" of list items. It adds no words.
+- Animations stop when the phone has Reduce Motion on. Pinch to zoom is off; About has three text sizes.
 
 ## Use on an iPhone
 Open the link in Safari, tap Share, then **Add to Home Screen**. Open it once from the new icon while you have signal.

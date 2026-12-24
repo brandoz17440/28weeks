@@ -1,8 +1,8 @@
 /* 28 Weeks Of Legislation: views, saved entries and the four tools. Guide text lives in data/guide.json. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-24b";
-  var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, pos = {}, cur = "", ticks = {}, steps = [];
+  var BUILD = "2026-12-24c";
+  var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
   try { var o = JSON.parse(localStorage.getItem("28w") || "{}"); if (o && typeof o === "object") { S = o; S.saved = S.saved || []; S.recent = S.recent || []; } } catch (e) {}
@@ -12,12 +12,20 @@
     drive: '<svg viewBox="0 0 24 24"><path d="M3 13l2-6a2 2 0 012-1.5h10A2 2 0 0119 7l2 6v5h-3v-2H6v2H3zM3 13h18M7 13v.01M17 13v.01"/></svg>',
     off: '<svg viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg>',
     drug: '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M9.4 9.1l5.2 6"/></svg>',
-    save: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>', copy: '<svg viewBox="0 0 24 24"><path d="M9 8h11v12H9zM5 16H4V4h11v1"/></svg>', flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>'
+    save: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>', copy: '<svg viewBox="0 0 24 24"><path d="M9 8h11v12H9zM5 16H4V4h11v1"/></svg>', flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>',
+    power: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 2.7v5.6c0 4.6-3.1 7.9-7.5 9.7-4.4-1.8-7.5-5.1-7.5-9.7V5.7zM8.8 12l2.3 2.3 4.2-4.4"/></svg>',
+    people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c0-3.4 2.6-5.6 6-5.6s6 2.2 6 5.6M16 5.2a3.2 3.2 0 010 5.9M17.6 14.4c2.1.7 3.4 2.5 3.4 5.1"/></svg>',
+    fine: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg>', cuffs: '<svg viewBox="0 0 24 24"><path d="M8 13V6.4a1.5 1.5 0 013 0V11 4.5a1.5 1.5 0 013 0V11 6a1.5 1.5 0 013 0v8.6c0 3.7-2.2 6.1-5.6 6.1-2.7 0-4.1-1.2-5.3-3.4l-2.2-4c-.8-1.6 1.3-2.7 2.3-1.3L8 14.2"/></svg>',
+    note: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>', speak: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8.5L7 20v-4H4zM8 9h8M8 12.3h5"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
   };
+  I.crime = I.off; I.road = I.drive;
+  /* each chapter's subject: sets its colour and icon */
+  var FAM = ["power", "power", "power", "power", "power", "power", "crime", "crime", "crime", "crime", "drug", "drug", "drug", "drug", "crime", "crime", "crime", "people", "people", "power", "people", "road", "road", "road"];
+  function badge(f, i) { return '<span class="bd" data-f="' + f + '">' + (i || I[f]) + "</span>"; }
 
   /* ---------- small builders ---------- */
-  function row(e, small, extra) { return '<li><a class="row" href="#' + e.id + '"><b>' + H(e.t) + "</b>" + (e.r ? '<span class="rf">' + H(e.r) + "</span>" : "") + (small ? "<small>" + small + "</small>" : "") + (extra || "") + "</a></li>"; }
-  function head(t, p) { return '<div class="ph"><h1>' + t + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div>"; }
+  function row(e, small, extra) { return '<li><a class="row" href="#' + e.id + '" data-f="' + FAM[e.c] + '"><b>' + H(e.t) + "</b>" + (e.r ? '<span class="rf">' + H(e.r) + "</span>" : "") + (small ? "<small>" + small + "</small>" : "") + (extra || "") + "</a></li>"; }
+  function head(t, p, i) { return '<div class="ph' + (i ? " ico" : "") + '">' + (i ? '<span class="bd">' + i + "</span>" : "") + "<h1>" + t + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div>"; }
   function where(e) { return H(C[e.c].t) + (e.g && e.g !== C[e.c].t ? ", " + H(e.g) : ""); }
   function penShort(e) { if (!e.o || !e.o.p) return ""; var d = document.createElement("div"); d.innerHTML = e.o.p; var n = d.querySelectorAll("li"), t = Search.strip((n.length ? n[0] : d).innerHTML).replace(/ - s\.[\d.()a-zA-Z, &]+$/, ""); if (t.length > 96) t = t.slice(0, 92).replace(/\s\S*$/, "") + "…"; return t + (n.length > 1 ? " (+" + (n.length - 1) + " more)" : ""); }
   function toast(t, btn, fn) { var x = $("#toast"); x.innerHTML = "<span>" + H(t) + "</span>"; if (btn) { var b = document.createElement("button"); b.type = "button"; b.textContent = btn; b.onclick = fn; x.appendChild(b); } x.hidden = false; clearTimeout(toast.t); if (!btn) toast.t = setTimeout(function () { x.hidden = true; }, 2400); }
@@ -30,32 +38,32 @@
   /* ---------- pages ---------- */
   var P = {};
   P.home = function () {
-    var h = '<div class="tools"><a href="#rights">' + I.say + "Rights and requirements</a><a href=\"#drive\">" + I.drive + 'No Authority to Drive</a><a href="#offences">' + I.off + 'Offences</a><a href="#drugs">' + I.drug + "Drug lookup</a></div>";
+    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + "<span>Drug lookup</span></a></div>";
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; }).slice(0, 4);
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<h2 class="sec">Recent</h2><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
-    h += '<h2 class="sec">Quick guide</h2><ul class="rows">' + E.filter(function (e) { return e.c === 0 && (!e.g || /power of arrest|CIA (non-)?serious|non-serious/i.test(e.t)); }).map(function (e) { return row(e); }).join("") + '<li><a class="row" href="#' + C[0].id + '"><b>All quick guide entries</b></a></li></ul>';
+    h += '<h2 class="sec" data-f="power">Quick guide</h2><ul class="rows">' + E.filter(function (e) { return e.c === 0 && (!e.g || /power of arrest|CIA (non-)?serious|non-serious/i.test(e.t)); }).map(function (e) { return row(e); }).join("") + '<li><a class="row" href="#' + C[0].id + '"><b>All quick guide entries</b></a></li></ul>';
     return h + '<p class="foot">Version ' + G.version + ', law checked to 5 November 2026. <a href="#about">About, text size and offline use</a></p>';
   };
   P.chapters = function () {
-    return head("Chapters") + '<ul class="rows">' + C.map(function (c, i) { return '<li><a class="row" href="#' + c.id + '"><b>' + H(c.t) + '</b><span class="rf">' + E.filter(function (e) { return e.c === i; }).length + "</span></a></li>"; }).join("") + "</ul>";
+    return head("Chapters") + '<ul class="rows ic1">' + C.map(function (c, i) { return '<li><a class="row" href="#' + c.id + '" data-f="' + FAM[i] + '">' + badge(FAM[i]) + "<b>" + H(c.t) + '</b><span class="rf">' + E.filter(function (e) { return e.c === i; }).length + "</span></a></li>"; }).join("") + "</ul>";
   };
   function chapter(i) {
-    var g = null, open = false, h = head(H(C[i].t), C[i].src ? "Checked against: " + H(C[i].src) : "");
+    var g = null, open = false, h = head(H(C[i].t), C[i].src ? "Checked against: " + H(C[i].src) : "", I[FAM[i]]);
     E.forEach(function (e) { if (e.c !== i) return; if ((e.g || "") !== g) { g = e.g || ""; if (open) h += "</ul>"; if (g) h += '<h2 class="sec">' + H(g) + "</h2>"; h += '<ul class="rows">'; open = true; } h += row(e); });
     return h + "</ul>";
   }
   function card(e) {
     var o = e.o, h = '<div class="card">';
-    if (o.p) h += "<div><h2>Penalty</h2>" + o.p + (o.l ? "<p>" + o.l.map(function (l) { return '<a href="#' + l + '">' + H(BY[l].t) + "</a>"; }).join("<br>") + "</p>" : "") + "</div>";
-    if (o.i) h += "<div><h2>Infringement</h2>" + (o.i.length > 1 ? "<ul>" + o.i.map(function (x) { return "<li>" + H(x) + "</li>"; }).join("") + "</ul>" : "<p>" + H(o.i[0]) + "</p>") + "</div>";
-    return h + '<div class="' + (o.s === "serious" || o.s === "some" ? "is" : "") + '"><h2>Arrest</h2><p>' + o.a + "</p></div></div>";
+    if (o.p) h += '<div class="pe"><h2>' + I.off + "Penalty</h2>" + o.p + (o.l ? "<p>" + o.l.map(function (l) { return '<a href="#' + l + '">' + H(BY[l].t) + "</a>"; }).join("<br>") + "</p>" : "") + "</div>";
+    if (o.i) h += '<div class="in"><h2>' + I.fine + "Infringement</h2>" + (o.i.length > 1 ? "<ul>" + o.i.map(function (x) { return "<li>" + H(x) + "</li>"; }).join("") + "</ul>" : "<p>" + H(o.i[0]) + "</p>") + "</div>";
+    return h + '<div class="' + (o.s === "serious" || o.s === "some" ? "is" : "") + '"><h2>' + I.cuffs + "Arrest</h2><p>" + o.a + "</p></div></div>";
   }
   function entry(e) {
     var i = E.indexOf(e), a = E[i - 1], b = E[i + 1], on = S.saved.indexOf(e.id) > -1, body = e.o && e.o.b != null ? e.o.b : e.h;
     S.recent = [e.id].concat(S.recent.filter(function (x) { return x !== e.id; })).slice(0, 12); keep();
     function pn(x, l) { return x && x.c === e.c ? '<a href="#' + x.id + '"><small>' + l + "</small>" + H(x.t) + "</a>" : "<span></span>"; }
-    return '<p class="crumb"><a href="#' + C[e.c].id + '">' + H(C[e.c].t) + "</a>" + (e.g ? "<br>" + H(e.g) : "") + '</p><h1 class="et">' + H(e.t) + "</h1>" + (e.r ? '<p class="er">' + H(e.r) + "</p>" : "") +
+    return '<p class="crumb"><a href="#' + C[e.c].id + '">' + badge(FAM[e.c]) + H(C[e.c].t) + "</a>" + (e.g ? "<br>" + H(e.g) : "") + '</p><h1 class="et">' + H(e.t) + "</h1>" + (e.r ? '<p class="er">' + H(e.r) + "</p>" : "") +
       '<div class="acts"><button class="btn" data-do="save" aria-pressed="' + on + '">' + I.save + (on ? "Saved" : "Save") + '</button><button class="btn" data-do="copy">' + I.copy + 'Copy</button><button class="btn" data-do="flag">' + I.flag + "Report</button></div>" +
       (e.o ? card(e) : "") + '<div class="doc" id="doc">' + body + '</div><div class="pn2">' + pn(a, "Previous") + pn(b, "Next") + "</div>";
   }
@@ -69,15 +77,16 @@
   var F = { k: "all", c: "", w: "" };
   P.offences = function () {
     var cs = []; E.forEach(function (e) { if (e.o && cs.indexOf(e.c) < 0) cs.push(e.c); });
-    return head("Offences", "Penalty, arrest and infringement for each offence.") + '<div class="seg" role="group" aria-label="Show">' + [["all", "All"], ["s", "Serious"], ["i", "Infringement"]].map(function (x) { return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + (F.k === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</div><div class="flt"><select id="fc" aria-label="Chapter"><option value="">All chapters</option>' + cs.map(function (c) { return '<option value="' + c + '"' + (String(c) === F.c ? " selected" : "") + ">" + H(C[c].t) + "</option>"; }).join("") + '</select><input id="fw" type="search" placeholder="Offence name" aria-label="Offence name" value="' + H(F.w).replace(/"/g, "&quot;") + '"></div><div id="ol">' + offs() + "</div>";
+    return head("Offences", "Penalty, arrest and infringement for each offence.", I.off) + '<div class="seg" role="group" aria-label="Show">' + [["all", "All"], ["s", "Serious"], ["i", "Infringement"]].map(function (x) { return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + (F.k === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</div><div class="flt"><select id="fc" aria-label="Chapter"><option value="">All chapters</option>' + cs.map(function (c) { return '<option value="' + c + '"' + (String(c) === F.c ? " selected" : "") + ">" + H(C[c].t) + "</option>"; }).join("") + '</select><input id="fw" type="search" placeholder="Offence name" aria-label="Offence name" value="' + H(F.w).replace(/"/g, "&quot;") + '"></div><div id="ol">' + offs() + "</div>";
   };
   function inf(e) { return (e.o.i && !/^No infringement/.test(e.o.i[0])) || e.o.inP || (e.o.l && e.o.l.some(function (l) { return /infringement|zero-bac/.test(l); })); }
+  function tags(e) { var h = (e.o.s === "serious" ? '<i class="tg r">Serious offence</i>' : e.o.s === "some" ? '<i class="tg rl">Serious at 5 years or more</i>' : "") + (inf(e) ? '<i class="tg b">Infringement</i>' : ""); return h && '<small class="tags">' + h + "</small>"; }
   function offs() {
     var g = -1, n = 0, h = "", w = Search.norm(F.w);
     E.forEach(function (e) {
       if (!e.o || (F.c !== "" && String(e.c) !== F.c) || (F.k === "s" && e.o.s !== "serious" && e.o.s !== "some") || (F.k === "i" && !inf(e)) || (w && Search.norm(e.t + " " + e.r).indexOf(w) < 0)) return;
-      if (e.c !== g) { if (g > -1) h += "</ul>"; g = e.c; h += '<h2 class="sec">' + H(C[g].t) + '</h2><ul class="rows">'; } n++;
-      h += row(e, penShort(e) ? '<span class="pn">' + H(penShort(e)) + "</span>" : "", e.o.s === "serious" ? '<small class="sv">Serious offence</small>' : e.o.s === "some" ? '<small class="sv">Serious at 5 years or more</small>' : "");
+      if (e.c !== g) { if (g > -1) h += "</ul>"; g = e.c; h += '<h2 class="sec" data-f="' + FAM[g] + '">' + H(C[g].t) + '</h2><ul class="rows">'; } n++;
+      h += row(e, penShort(e) ? '<span class="pn">' + H(penShort(e)) + "</span>" : "", tags(e));
     });
     return n ? h + "</ul>" : '<p class="empty">No offence matches. Clear the name or choose All.</p>';
   }
@@ -92,7 +101,7 @@
     ["Orders", ["ss-oral-order-example", "ss-when-serving-a-police-order"]]
   ];
   P.rights = function () {
-    return head("Rights and requirements", "Large text to read from, word for word from the guide.") + SAY.map(function (g) { return '<h2 class="sec">' + g[0] + '</h2><ul class="rows">' + g[1].map(function (i) { return '<li><a class="row" href="#say-' + i + '"><b>' + H(BY[i].t) + "</b>" + (BY[i].r ? '<span class="rf">' + H(BY[i].r) + "</span>" : "") + "</a></li>"; }).join("") + "</ul>"; }).join("");
+    return head("Rights and requirements", "Large text to read from, word for word from the guide.", I.say) + SAY.map(function (g) { return '<h2 class="sec">' + g[0] + '</h2><ul class="rows">' + g[1].map(function (i) { return '<li><a class="row" href="#say-' + i + '"><b>' + H(BY[i].t) + "</b>" + (BY[i].r ? '<span class="rf">' + H(BY[i].r) + "</span>" : "") + "</a></li>"; }).join("") + "</ul>"; }).join("");
   };
   function say(e) {
     var d = document.createElement("div"), h = "", n = 0; d.innerHTML = e.h;
@@ -102,8 +111,10 @@
       if (x.tagName === "UL") h += '<ul class="tick">' + Array.prototype.map.call(x.children, function (li) { var id = e.id + n++; return '<li><label><input type="checkbox" data-t="' + id + '"' + (ticks[id] ? " checked" : "") + "><span>" + li.innerHTML + "</span></label></li>"; }).join("") + "</ul>";
       else h += /^[“"]/.test(x.textContent.trim()) ? "<blockquote>" + x.innerHTML + "</blockquote>" : "<p>" + x.innerHTML + "</p>";
     });
-    return '<p class="crumb"><a href="#rights">Rights and requirements</a></p><h1 class="et">' + H(e.t) + "</h1>" + (e.r ? '<p class="er">' + H(e.r) + "</p>" : "") + '<div class="say">' + h + '</div><div class="acts">' + (n ? '<button class="btn" data-do="untick">Clear ticks</button>' : "") + '<a class="btn" href="#' + e.id + '">Open full entry</a></div>';
+    return '<p class="crumb"><a href="#rights">' + badge("power", I.say) + 'Rights and requirements</a></p><h1 class="et">' + H(e.t) + "</h1>" + (e.r ? '<p class="er">' + H(e.r) + "</p>" : "") + (n > 1 ? '<div class="prog" id="prog"><span></span><i></i></div>' : "") + '<div class="say">' + h + '</div><div class="acts">' + (n ? '<button class="btn" data-do="untick">Clear ticks</button>' : "") + '<a class="btn" href="#' + e.id + '">Open full entry</a></div>';
   }
+
+  function prog() { var p = $("#prog"); if (!p) return; var a = document.querySelectorAll("[data-t]"), n = 0; a.forEach(function (x) { if (x.checked) n++; }); p.style.setProperty("--n", n / a.length); p.classList.toggle("all", n === a.length); p.firstChild.textContent = n === a.length ? "All " + n + " ticked" : n + " of " + a.length + " ticked"; }
 
   /* No Authority to Drive: questions lead to one row of the field guide */
   var D = {
@@ -120,12 +131,12 @@
     ext: ["What did the driver do?", [["Drove outside the set time, purpose, locality or roads", "=other1"], ["Drove a vehicle the licence does not authorise", "=other2"], ["Breached another condition", "=other3"]]]
   };
   P.drive = function () {
-    var at = "start", h = head("No Authority to Drive", "Answer the questions to reach the field guide outcome."), done = "";
-    steps.forEach(function (n, k) { var s = D[at], a = s[1][n]; done += '<li><button type="button" data-step="' + k + '"><small>' + H(s[0]) + "</small>" + H(a[0]) + "</button></li>"; at = a[1]; });
+    var at = "start", h = head("No Authority to Drive", "Answer the questions to reach the field guide outcome.", I.drive), done = "";
+    steps.forEach(function (n, k) { var s = D[at], a = s[1][n]; done += "<li>" + I.ok + '<button type="button" data-step="' + k + '"><small>' + H(s[0]) + "</small>" + H(a[0]) + "</button></li>"; at = a[1]; });
     if (done) h += '<ol class="path">' + done + "</ol>";
     if (at === "!") return h + '<p class="ask">The field guide lists no licence offence for these answers.</p><p>Read <a href="#ss-interstate-overseas-drivers">Interstate and overseas drivers</a> for the rules that apply.</p>' + again();
-    if (at[0] === "=") { var r = G.drive[at.slice(1)]; return h + '<div class="card"><div><h2>Offence</h2><b>' + r.c[0] + "</b></div><div><h2>Legislation</h2>" + r.c[1] + "</div><div><h2>Action</h2>" + r.c[2] + "</div><div><h2>Vehicle seizure</h2><b>" + r.c[3] + '</b></div><div class="doc" style="padding-top:11px"><h2>Description</h2>' + r.c[4] + "</div></div>" + '<div class="acts"><a class="btn" href="#' + r.e + '">Open field guide</a><a class="btn" href="#ss-driving-while-unlicensed-suspended-or-disqualifi">s.49 penalties</a></div>' + again(); }
-    return h + '<p class="ask">' + H(D[at][0]) + '</p><div class="opts">' + D[at][1].map(function (a, n) { return '<button type="button" data-opt="' + n + '">' + H(a[0]) + (a[2] ? "<small>" + H(a[2]) + "</small>" : "") + "</button>"; }).join("") + "</div>";
+    if (at[0] === "=") { var r = G.drive[at.slice(1)]; return h + '<div class="card"><div class="hd"><h2>Offence</h2><b>' + r.c[0] + "</b><p>" + r.c[1] + '</p></div><div><h2>Action</h2><p class="pills">' + r.c[2].split(/<br\/?>/).map(function (x) { return x === "or" ? "<b>or</b>" : "<span>" + x + "</span>"; }).join("") + '</p></div><div class="' + (r.c[3] === "Yes" ? "is" : "") + '"><h2>' + I.drive + "Vehicle seizure</h2><b>" + r.c[3] + '</b></div><div class="doc desc"><h2>Description</h2>' + r.c[4] + "</div></div>" + '<div class="acts"><a class="btn" href="#' + r.e + '">Open field guide</a><a class="btn" href="#ss-driving-while-unlicensed-suspended-or-disqualifi">s.49 penalties</a></div>' + again(); }
+    return h + '<p class="ask"><small>Question ' + (steps.length + 1) + "</small>" + H(D[at][0]) + '</p><div class="opts">' + D[at][1].map(function (a, n) { return '<button type="button" data-opt="' + n + '"><span>' + H(a[0]) + "</span>" + (a[2] ? "<small>" + H(a[2]) + "</small>" : "") + I.next + "</button>"; }).join("") + "</div>";
   };
   function again() { return '<div class="acts"><button class="btn go" data-step="0">Start again</button></div>'; }
 
@@ -135,20 +146,20 @@
   function drug(d) {
     var h = "<p><b>Schedule " + d.s + ":</b> " + SN[d.s] + "</p>";
     if (d.s === "8" || d.s === "9") h += "<p>Prohibited drug under the MDA.</p><p>" + A("ss-prohibited-drug-possess-or-uses", "Possess or use, s.6(2) MDA") + "<br>" + A("ss-prohibited-drug-sell-supply-or-manufacture", "Sell, supply or manufacture, s.6(1) MDA") + (/^Cannabis, other/.test(d.n) ? "<br>" + A("ss-prohibited-plant-possess-or-cultivate", "Plants: possess or cultivate, s.7(2) MDA") + "<br>" + A("ss-cannabis-intervention-requirement", "Cannabis intervention requirement") : "") + "<br>" + (d.s === "8" ? A("ss-possess-schedule-4-or-8-poison", "Possess Schedule 8 poison, s.14(4) MPA") : A("ss-schedule-9-poisons-prohibited-substances", "Schedule 9 poisons, s.17 MPA")) + "</p>";
-    if (d.q) h += "<p><b>Presumed sell or supply</b> at or above " + H(d.q[0]) + " (s.11(a), Schedule V MDA)." + (d.q.length > 1 ? "<br>" + d.q.slice(1).map(H).join("<br>") : "") + "</p>";
-    if (d.s === "4") h += "<p>" + A("ss-possess-schedule-4-or-8-poison", "Possess, s.14(4) MPA") + "<br>" + A("ss-manufacture-or-supply-schedule-4-or-8-poison", "Manufacture or supply, s.14(1) MPA") + "</p><p><b>Penalty</b> " + (d.rep ? "3 years, $45,000 (Schedule 4 reportable poison, s.115(1)(a) MPA)" : "$45,000 (s.115(1)(b) MPA)") + "</p>";
-    if (d.s === "4" || d.s === "8") h += "<p>A person who possesses a poison prescribed for them, to use as the prescriber instructed, commits no s.14(4) MPA offence" + (d.s === "8" ? " and has a defence to s.6 MDA (s.14(4)(d) MPA, s.5B(5) and 6(3)(a) MDA)." : " (s.14(4)(d) MPA).") + "</p>";
+    if (d.q) h += '<p class="amt"><b>Presumed sell or supply</b> at or above <b class="fig">' + H(d.q[0]) + "</b> (s.11(a), Schedule V MDA)." + (d.q.length > 1 ? "<br>" + d.q.slice(1).map(H).join("<br>") : "") + "</p>";
+    if (d.s === "4") h += "<p>" + A("ss-possess-schedule-4-or-8-poison", "Possess, s.14(4) MPA") + "<br>" + A("ss-manufacture-or-supply-schedule-4-or-8-poison", "Manufacture or supply, s.14(1) MPA") + '</p><p class="amt"><b>Penalty</b> ' + (d.rep ? "3 years, $45,000 (Schedule 4 reportable poison, s.115(1)(a) MPA)" : "$45,000 (s.115(1)(b) MPA)") + "</p>";
+    if (d.s === "4" || d.s === "8") h += '<p class="pre">A person who possesses a poison prescribed for them, to use as the prescriber instructed, commits no s.14(4) MPA offence' + (d.s === "8" ? " and has a defence to s.6 MDA (s.14(4)(d) MPA, s.5B(5) and 6(3)(a) MDA)." : " (s.14(4)(d) MPA).") + "</p>";
     if (d.s === "3") h += "<p>" + A("ss-supply-schedule-2-or-3-poison", "Supply, s.13 MPA") + "<br>" + A("ss-pseudoephedrine", "Pseudoephedrine sale rules") + "</p>";
     if (/^Nitrous/.test(d.n)) h += "<p>" + A("ss-nitrous-oxide", "Nitrous oxide supply rules") + "</p>";
     return h;
   }
-  function drugRow(d, open) { return '<li><details class="dg"' + (open ? " open" : "") + '><summary class="row"><b>' + H(d.n) + '</b><span class="sch">Sch ' + d.s + "</span><small>" + H(d.o) + "</small></summary>" + drug(d) + "</details></li>"; }
+  function drugRow(d, open) { return '<li><details class="dg"' + (open ? " open" : "") + '><summary class="row"><b>' + H(d.n) + '</b><span class="sch s' + d.s + '">Sch ' + d.s + "</span><small>" + H(d.o) + "</small></summary>" + drug(d) + "</details></li>"; }
   function drugHits(w) {
     w = Search.norm(w); if (!w) return G.drugs;
     function has(d, k) { return (" " + Search.norm(d.n).replace(/[(),]/g, " ") + " " + (d.a || "") + " ").indexOf(k) > -1; }
     var full = G.drugs.filter(function (d) { return has(d, " " + w + " "); }); return full.length ? full : G.drugs.filter(function (d) { return has(d, " " + w); });
   }
-  P.drugs = function () { return head("Drug lookup", "Schedules from the Poisons Standard, October 2026.") + '<div class="flt"><input id="dw" type="search" placeholder="Drug, brand or street name" aria-label="Drug, brand or street name" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + H(dw).replace(/"/g, "&quot;") + '"></div><div id="dl">' + drugList() + "</div>"; };
+  P.drugs = function () { return head("Drug lookup", "Schedules from the Poisons Standard, October 2026.", I.drug) + '<div class="flt"><input id="dw" type="search" placeholder="Drug, brand or street name" aria-label="Drug, brand or street name" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + H(dw).replace(/"/g, "&quot;") + '"></div><div id="dl">' + drugList() + "</div>"; };
   function drugList() { var l = drugHits(dw); return l.length ? '<ul class="rows">' + l.map(function (d) { return drugRow(d, l.length === 1); }).join("") + "</ul>" : '<p class="empty">Not in the guide’s list. ' + A("ss-poison-schedules", "Poison Schedules") + " explains how a substance is classified.</p>"; }
 
   /* about */
@@ -166,10 +177,10 @@
     var r = Search.run(query), h = "", l = r.list, d = query.trim().length > 2 && !r.sec ? drugHits(query) : [], w = Search.norm(query); words = r.words;
     if (!query.trim()) return '<p class="empty">Type a word, a section such as s.68 CIA, a drug or an infringement code.</p>';
     if (r.fixed) h += '<p class="foot" style="padding-bottom:0">Showing results for <b>' + H(r.fixed) + "</b>.</p>";
-    if (d.length && d.length < 5) h += '<h2 class="sec">Drugs</h2><ul class="rows">' + d.map(function (x) { return drugRow(x, d.length === 1); }).join("") + "</ul>";
-    if (/licen|mdl|natd|authority to drive|disqual|suspend|demerit/.test(w)) h += '<ul class="rows"><li><a class="row" href="#drive"><b>No Authority to Drive</b><small>Answer questions to reach the outcome</small></a></li></ul>';
-    if (/^(caution|rights?|read .*rights)/.test(w)) h += '<ul class="rows"><li><a class="row" href="#rights"><b>Rights and requirements</b><small>Large text to read from</small></a></li></ul>';
-    if (l.length) h += '<h2 class="sec">' + (r.loose ? "No entry has every word. Closest matches" : l.length + (l.length === 1 ? " entry" : " entries")) + '</h2><ul class="rows">' + l.slice(0, 60).map(function (x) { var e = E[x.i]; return row(e, H(C[e.c].t), "<small>" + Search.mark(Search.snip(x), r.words) + "</small>" + (e.o && penShort(e) ? '<small class="pn">Penalty: ' + H(penShort(e)) + "</small>" : "")); }).join("") + "</ul>" + (l.length > 60 ? '<p class="foot">Showing the first 60. Add a word to narrow the search.</p>' : "");
+    if (d.length && d.length < 5) h += '<div data-f="drug"><h2 class="sec">Drugs</h2><ul class="rows">' + d.map(function (x) { return drugRow(x, d.length === 1); }).join("") + "</ul></div>";
+    if (/licen|mdl|natd|authority to drive|disqual|suspend|demerit/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#drive" data-f="road">' + badge("road") + '<b>No Authority to Drive</b><small>Answer questions to reach the outcome</small></a></li></ul>';
+    if (/^(caution|rights?|read .*rights)/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#rights" data-f="power">' + badge("power", I.say) + '<b>Rights and requirements</b><small>Large text to read from</small></a></li></ul>';
+    if (l.length) h += '<h2 class="sec">' + (r.loose ? "No entry has every word. Closest matches" : l.length + (l.length === 1 ? " entry" : " entries")) + '</h2><ul class="rows">' + l.slice(0, 60).map(function (x) { var e = E[x.i]; return row(e, '<span class="ch" data-f="' + FAM[e.c] + '">' + H(C[e.c].t) + "</span>", "<small>" + Search.mark(Search.snip(x), r.words) + "</small>" + (e.o && penShort(e) ? '<small class="pn">Penalty: ' + H(penShort(e)) + "</small>" : "")); }).join("") + "</ul>" + (l.length > 60 ? '<p class="foot">Showing the first 60. Add a word to narrow the search.</p>' : "");
     else if (!d.length) h += '<p class="empty">Nothing in the guide matches “' + H(query) + '”. Try fewer words, or a section number such as s.128 CIA.</p>';
     return h;
   };
@@ -179,43 +190,77 @@
     l.forEach(function (n) { var s = document.createElement("span"); s.innerHTML = H(n.nodeValue).replace(r, "$1<mark>$2</mark>"); while (s.firstChild) n.parentNode.insertBefore(s.firstChild, n); n.remove(); });
   }
 
+  /* ---------- emphasis: marks up what is already in the guide's text and adds no words ---------- */
+  var KEY = /\b(must not|cannot|shall not|must|reasonably (?:suspects?|believes?)|reasonable (?:suspicion|grounds)|as soon as (?:reasonably )?practicable|immediately(?! (?:before|after|preceding|prior))|(?:within |at least |no more than |not more than |up to )?(?:\d+(?:\.\d+)?|one|two|three|six) (?:minutes?|hours?|days?)|within \d+ (?:months?|years?|km|m|met(?:er|re)s?))\b/gi, FIG = /(\$\d+(?:,\d{3})*(?:\.\d\d)?|\b\d+ (?:years?|months?|PU|points?)\b(?! (?:of age|old|or over|or older|and over))|\blife imprisonment\b)/gi;
+  function wrap(root, rx, skip, cls) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, l = [];
+    while ((n = w.nextNode())) { rx.lastIndex = 0; if (rx.test(n.nodeValue) && !n.parentNode.closest(skip)) l.push(n); }
+    l.forEach(function (n) { var s = document.createElement("span"); s.innerHTML = H(n.nodeValue).replace(rx, function (m) { return '<b class="' + cls(m) + '">' + m + "</b>"; }); while (s.firstChild) n.parentNode.insertBefore(s.firstChild, n); n.remove(); });
+  }
+  function joiners(root) {                                   /* the closing "and" / "or" of a list item decides whether all or any must apply */
+    root.querySelectorAll("li").forEach(function (li) {
+      li = li.querySelector("label > span") || li; var n = li.lastChild, m; while (n && (/^[OU]L$/.test(n.nodeName) || (n.nodeType === 3 && !n.nodeValue.trim()))) n = n.previousSibling;
+      if (!n || n.nodeType !== 3 || !(m = /^([\s\S]*[\s;,])(and\/or|and|or)(\s*)$/i.exec(n.nodeValue))) return;
+      var b = document.createElement("b"); b.className = "jn"; b.textContent = m[2]; n.nodeValue = m[1]; li.insertBefore(b, n.nextSibling); if (m[3]) li.insertBefore(document.createTextNode(m[3]), b.nextSibling);
+    });
+  }
+  function dress(root) {
+    if (!root) return;
+    Array.prototype.slice.call(root.querySelectorAll("p")).forEach(function (p) {
+      var x = p.textContent.trim(), nx = p.nextElementSibling, list = nx && /^[OU]L$/.test(nx.tagName), k = /^[“"]/.test(x) ? "quo" : /^(it is (also )?a defen[cs]e|defences? to\b|a number of defences|however, a person has a defence|you may have a defence)/i.test(x) ? "def" : p.className === "note" || /^(note|nb)\b/i.test(x) ? "nt" : "";
+      if (/[:;]$/.test(x) && list && x.length < 190) p.classList.add("lead");
+      if (!k || p.parentNode !== root) return;
+      var d = document.createElement("div"); d.className = "box " + k; d.innerHTML = k === "quo" ? I.speak : k === "def" ? I.power : I.note; root.insertBefore(d, p); d.appendChild(p); if (list && /[:;]$/.test(x)) d.appendChild(nx);
+    });
+    root.querySelectorAll("table.fg td:nth-child(4)").forEach(function (c) { if (c.textContent.trim() === "Yes") c.classList.add("yes"); });
+    joiners(root); wrap(root, KEY, "em.r, a, h1, h4, th, .quo, b", function (m) { return /not$/i.test(m) ? "no" : /^(must$|reason)/i.test(m) ? "mu" : "tm"; });
+  }
+
   /* ---------- routing ---------- */
+  function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
+  function finish(h) {                                       /* colour of the page, emphasis, progress bar */
+    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
+    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say"));
+    var pe = $(".card .pe"); if (pe) wrap(pe, FIG, "em.r, a, h2", function () { return "fig"; }); prog();
+  }
   function show() {
     var h = decodeURIComponent(location.hash.slice(1)) || "home", back = !fwd, i, out, from = cur; fwd = false;
     if (from) pos[from] = window.scrollY; if (h !== "search" && from !== "search") words = null;
     if (P[h]) out = P[h](); else if (h.slice(0, 4) === "say-" && BY[h.slice(4)]) out = say(BY[h.slice(4)]); else if ((i = C.findIndex(function (c) { return c.id === h; })) > -1) out = chapter(i); else if (BY[h]) out = entry(BY[h]); else { h = "home"; out = P.home(); }
-    cur = h; view.innerHTML = out; $("#toast").hidden = !$("#toast button");
+    cur = h; view.innerHTML = out; finish(h); enter(from ? move : "launch"); if (!from && h === "home") document.documentElement.classList.add("launch"); move = ""; $("#toast").hidden = !$("#toast button");
     document.documentElement.classList.toggle("at-home", h === "home"); $("#back").hidden = /^(home|chapters|offences|saved)$/.test(h);
     if (h !== "search") { if (document.activeElement === q) q.blur(); q.value = words && BY[h] ? query : ""; $("#clear").hidden = !q.value; } else if (h === "search") { if (q.value !== query) q.value = query; $("#clear").hidden = !query; }
     var tab = h === "home" || h === "chapters" || h === "offences" || h === "saved" ? h : BY[h] || /^ch-/.test(h) ? "chapters" : "";
     document.querySelectorAll(".tabs a").forEach(function (a) { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    var ti = ["home", "chapters", "offences", "saved"].indexOf(tab), ind = $(".tabs i"); ind.className = ti < 0 ? "no" : ""; if (ti > -1) ind.style.setProperty("--t", ti);
     if (BY[h] && words) { paint($("#doc")); paint($(".card")); }
     window.scrollTo(0, back ? pos[h] || 0 : 0); if (from && h !== "search") view.focus({ preventScroll: true });
   }
-  function find(t) { query = t; $("#clear").hidden = !t; if (cur !== "search") go("search"); else { view.innerHTML = P.search(); window.scrollTo(0, 0); } }
+  function find(t) { query = t; $("#clear").hidden = !t; if (cur !== "search") { move = "tab"; go("search"); } else { view.innerHTML = P.search(); window.scrollTo(0, 0); } }
 
   document.addEventListener("click", function (ev) {
     var t = ev.target, a, b, e;
-    if ((a = t.closest('a[href^="#"]'))) { fwd = true; if (a.getAttribute("href") === "#" + cur) { fwd = false; window.scrollTo(0, 0); } return; }
+    if ((a = t.closest('a[href^="#"]'))) { fwd = true; move = a.closest(".tabs") ? "tab" : "fwd"; if (a.getAttribute("href") === "#" + cur) { fwd = false; move = ""; window.scrollTo(0, 0); } return; }
     if ((a = t.closest("em.r"))) { q.value = a.textContent.trim(); find(q.value); return; }
     if (!(b = t.closest("button"))) return; e = BY[cur];
-    if (b.id === "back") { if (history.length > 1) history.back(); else go("home"); }
+    if (b.id === "back") { move = "back"; if (history.length > 1) history.back(); else go("home"); }
     else if (b.id === "clear") { q.value = ""; query = ""; if (cur === "search") view.innerHTML = P.search(); b.hidden = true; q.focus(); }
-    else if (b.dataset.do === "save") { var k = S.saved.indexOf(e.id); if (k > -1) S.saved.splice(k, 1); else S.saved.unshift(e.id); keep(); b.setAttribute("aria-pressed", k < 0); b.innerHTML = I.save + (k < 0 ? "Saved" : "Save"); }
+    else if (b.dataset.do === "save") { var k = S.saved.indexOf(e.id); if (k > -1) S.saved.splice(k, 1); else S.saved.unshift(e.id); keep(); b.setAttribute("aria-pressed", k < 0); b.innerHTML = I.save + (k < 0 ? "Saved" : "Save"); b.classList.toggle("bump", k < 0); }
     else if (b.dataset.do === "copy") copy(e.t + (e.r ? " (" + e.r + ")" : "") + "\n" + plain(e.h) + "\n\n28 Weeks Of Legislation " + G.version, "Copied");
     else if (b.dataset.do === "flag") { var m = "28 Weeks Of Legislation " + G.version + ": error report\nEntry: " + e.t + (e.r ? " (" + e.r + ")" : "") + "\nChapter: " + C[e.c].t + "\nWhat is wrong: \nSource: "; if (navigator.share && !window.claude) navigator.share({ text: m }).catch(function () {}); else copy(m, "Report copied. Paste it into a message and add the details."); }
     else if (b.dataset.do === "forget") { S.recent = []; keep(); show(); }
-    else if (b.dataset.do === "untick") { ticks = {}; document.querySelectorAll("[data-t]").forEach(function (x) { x.checked = false; }); }
+    else if (b.dataset.do === "untick") { ticks = {}; document.querySelectorAll("[data-t]").forEach(function (x) { x.checked = false; }); prog(); }
     else if (b.dataset.k) { F.k = b.dataset.k; b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $("#ol").innerHTML = offs(); }
-    else if (b.dataset.opt) { steps.push(+b.dataset.opt); view.innerHTML = P.drive(); window.scrollTo(0, 0); }
-    else if (b.dataset.step) { steps = steps.slice(0, +b.dataset.step); view.innerHTML = P.drive(); window.scrollTo(0, 0); }
+    else if (b.dataset.opt) { steps.push(+b.dataset.opt); view.innerHTML = P.drive(); finish("drive"); enter("fwd"); window.scrollTo(0, 0); }
+    else if (b.dataset.step) { steps = steps.slice(0, +b.dataset.step); view.innerHTML = P.drive(); finish("drive"); enter("back"); window.scrollTo(0, 0); }
     else if (b.dataset.set) { S[b.dataset.set] = b.dataset.v; keep(); if (b.dataset.v) document.documentElement.setAttribute("data-" + b.dataset.set, b.dataset.v); else document.documentElement.removeAttribute("data-" + b.dataset.set); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }
   });
   function plain(h) { var d = document.createElement("div"); d.innerHTML = h.replace(/<li>/g, "<li>\n- ").replace(/<\/(p|tr|h4)>/g, "$&\n").replace(/<(p|ul|h4)[ >]/g, "\n$&").replace(/<\/t[dh]>/g, "$& | ").replace(/<br\/?>/g, " "); return d.textContent.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim(); }
-  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) ticks[t.dataset.t] = t.checked; else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
+  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
   document.addEventListener("input", function (ev) { var t = ev.target; if (t.id === "fw") { F.w = t.value; $("#ol").innerHTML = offs(); } else if (t.id === "dw") { dw = t.value; $("#dl").innerHTML = drugList(); } else if (t === q) { clearTimeout(find.t); find.t = setTimeout(function () { find(q.value); }, 90); } });
   $("#find").addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(find.t); find(q.value); q.blur(); });
   window.addEventListener("hashchange", show);
+  ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (ev) { ev.preventDefault(); }, { passive: false }); });   /* no pinch to zoom; About has text sizes */
 
   /* ---------- start ---------- */
   fetch("data/guide.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
