@@ -1,7 +1,7 @@
 /* 28 Weeks Of Legislation: views, saved entries and the four tools. Guide text lives in data/guide.json. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-24c";
+  var BUILD = "2026-12-24d";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -41,7 +41,7 @@
     var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + "<span>Drug lookup</span></a></div>";
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; }).slice(0, 4);
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
-    if (rc.length) h += '<h2 class="sec">Recent</h2><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
+    if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     h += '<h2 class="sec" data-f="power">Quick guide</h2><ul class="rows">' + E.filter(function (e) { return e.c === 0 && (!e.g || /power of arrest|CIA (non-)?serious|non-serious/i.test(e.t)); }).map(function (e) { return row(e); }).join("") + '<li><a class="row" href="#' + C[0].id + '"><b>All quick guide entries</b></a></li></ul>';
     return h + '<p class="foot">Version ' + G.version + ', law checked to 5 November 2026. <a href="#about">About, text size and offline use</a></p>';
   };
@@ -217,7 +217,7 @@
   }
 
   /* ---------- routing ---------- */
-  function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
+  function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (k !== "launch") document.documentElement.classList.remove("launch"); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
   function finish(h) {                                       /* colour of the page, emphasis, progress bar */
     var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
     view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say"));
@@ -248,7 +248,7 @@
     else if (b.dataset.do === "save") { var k = S.saved.indexOf(e.id); if (k > -1) S.saved.splice(k, 1); else S.saved.unshift(e.id); keep(); b.setAttribute("aria-pressed", k < 0); b.innerHTML = I.save + (k < 0 ? "Saved" : "Save"); b.classList.toggle("bump", k < 0); }
     else if (b.dataset.do === "copy") copy(e.t + (e.r ? " (" + e.r + ")" : "") + "\n" + plain(e.h) + "\n\n28 Weeks Of Legislation " + G.version, "Copied");
     else if (b.dataset.do === "flag") { var m = "28 Weeks Of Legislation " + G.version + ": error report\nEntry: " + e.t + (e.r ? " (" + e.r + ")" : "") + "\nChapter: " + C[e.c].t + "\nWhat is wrong: \nSource: "; if (navigator.share && !window.claude) navigator.share({ text: m }).catch(function () {}); else copy(m, "Report copied. Paste it into a message and add the details."); }
-    else if (b.dataset.do === "forget") { S.recent = []; keep(); show(); }
+    else if (b.dataset.do === "forget") { S.recent = []; keep(); show(); toast("Recent list cleared"); }
     else if (b.dataset.do === "untick") { ticks = {}; document.querySelectorAll("[data-t]").forEach(function (x) { x.checked = false; }); prog(); }
     else if (b.dataset.k) { F.k = b.dataset.k; b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $("#ol").innerHTML = offs(); }
     else if (b.dataset.opt) { steps.push(+b.dataset.opt); view.innerHTML = P.drive(); finish("drive"); enter("fwd"); window.scrollTo(0, 0); }

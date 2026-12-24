@@ -31,6 +31,11 @@ with sync_playwright() as p:
                 pg.evaluate("x=>{location.hash=x}",i); pg.wait_for_timeout(150); cd.send('Input.synthesizePinchGesture',{'x':200,'y':400,'scaleFactor':3,'relativeSpeed':800}); pg.touchscreen.tap(200,300) if i=='home' else None
                 print('zoom after a pinch on',i,pg.evaluate("visualViewport.scale"))
         cx.close()
+    # Clear on the Home page empties Recent, keeps Saved, and stays cleared
+    cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block'); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); none=pg.locator('.clr').count()
+    for i in ('ss-trespass','ss-burglary','ss-caution'): pg.evaluate("x=>{location.hash=x}",i); pg.wait_for_timeout(120)
+    pg.click('[data-do=save]'); pg.evaluate("location.hash='home'"); pg.wait_for_timeout(150); pg.screenshot(path='shots/clear1.png'); bx=pg.locator('.clr').bounding_box(); print('title animation replays on return:',pg.evaluate("document.documentElement.classList.contains('launch')")); pg.click('.clr'); pg.wait_for_timeout(300); pg.screenshot(path='shots/clear2.png')
+    hd=lambda: pg.evaluate("[...document.querySelectorAll('h2.sec')].map(x=>x.textContent)"); a=hd(); pg.reload(); pg.wait_for_selector('.tools'); print('clear: buttons with no history',none,'size',round(bx['width']),round(bx['height']),'headings after',a,'after reload',hd(),'on Home',pg.evaluate("location.hash")); cx.close()
     # offline: load once, cut the network, open cold
     cx=b.new_context(viewport={'width':390,'height':844}); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(1200)
     print('stored files',pg.evaluate("caches.keys().then(async k=>{const c=await caches.open(k[0]);return [k,(await c.keys()).length]})"))
