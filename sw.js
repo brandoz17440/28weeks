@@ -1,7 +1,7 @@
 /* 28 Weeks Of Legislation: keeps the whole app on the phone so it opens with no signal.
    Change VERSION on every release. Phones then download the new files and offer an Update button. */
 "use strict";
-var VERSION = "28w-2026-12-25c";
+var VERSION = "28w-2026-12-25d";
 var FILES = ["./", "index.html", "css/app.css", "js/search.js", "js/fv.js", "js/app.js", "data/guide.json", "manifest.webmanifest", "fonts/atkinson-hyperlegible-next.woff2", "fonts/montserrat-800-title.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES.map(function (u) { return new Request(u, { cache: "reload" }); })); }));
