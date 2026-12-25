@@ -8,7 +8,7 @@ Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not e
 - Rights and requirements: caution, s.28, s.30, s.31, s.70, s.72, s.137/138, breath test requirements and orders in large text.
 - No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
 - Drug lookup: 57 substances with Schedule and offence section.
-- FV Pathway: questions that lead to FVIR, IR or CAD write-off, with next steps. It takes no names and stores no answers. A police order breach as the only offence is always a normal IR (non-Family Violence).
+- FV Pathway: questions that lead to FVIR, IR or CAD write-off, with next steps. It takes no names and stores no answers. Outcomes match the FV Pathway app and OneForce Core.
 - Works with no signal after the first visit.
 - Colour shows the subject: blue powers and rights, green crime, purple drugs and liquor, orange road, pink people. Inside an entry: gold penalty, blue infringement and words to say, red serious offence or "must not", green defence, grey note.
 - Emphasis (`dress` in `js/app.js`) marks words already in the guide: must, must not, reasonable suspicion, time limits, and the closing "and" / "or" of list items. It adds no words.

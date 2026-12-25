@@ -1,13 +1,13 @@
 /* FV Pathway: which report a family violence incident needs, and what to do next.
-   The rules come from the FV Pathway app, with one change: where a police order breach is the only offence,
-   the report is a normal IR (non-Family Violence) whatever the relationship and whatever else applies.
+   The rules match the FV Pathway app and OneForce Core. Where a police order breach is the only offence, immediate family
+   gives an Incident Report (Family Violence) - Breach Police Order only, without the 1-9's. Anyone else gives a normal IR.
    No names, no typing, no narrative. Answers live in memory only and go when the app closes. */
 "use strict";
 var FV = (function () {
   var YN = [["yes", "Yes"], ["no", "No"]];
   var CAT = { imm: "Immediate family", ext: "Extended family", trust: "Trust relationship, elder abuse" };
-  var TR = [["alert", "An alert states an FVIR is required"], ["elder", "Elder abuse", "Aboriginal people 55 or over, non-Aboriginal people 60 or over"], ["hbv", "Honour based violence"], ["child", "A child is exposed to the violence", "A child under 18 sees or hears it, or otherwise experiences its effects"], ["sfvo", "Declared SFVO warning", "Serial family violence offender"]];
-  var TRT = { alert: "An alert states an FVIR is required", elder: "Elder abuse", hbv: "Honour based violence", child: "A child is exposed to family violence", sfvo: "Declared SFVO warning" };
+  var TR = [["alert", "An alert states an FVIR is required"], ["elder", "Elder abuse", "Aboriginal people 55 or over, non-Aboriginal people 60 or over"], ["hbv", "Honour based violence"], ["child", "A child is involved in or exposed to the violence", "Exposed: a child under 18 sees or hears it, or otherwise experiences its effects"], ["sfvo", "Declared SFVO warning", "Serial family violence offender"]];
+  var TRT = { alert: "An alert states an FVIR is required", elder: "Elder abuse", hbv: "Honour based violence", child: "A child is involved in or exposed to family violence", sfvo: "Declared SFVO warning" };
   var ACT = { po: "police order issued", tel: "telephone application", fvro: "FVRO application", reasons: "reasons recorded for neither" };
   var Q = {
     inc: ["What type of incident is it?", [["fvro", "Breach of FVRO"], ["po", "Breach of police order"], ["other", "Other family violence incident"]]],
@@ -31,17 +31,17 @@ var FV = (function () {
   /* the outcome, once every question is answered */
   function result(x) {
     if (next(x)) return null;
-    if (x.inc === "po" && x.only === "yes") return "ir";
     if (x.cat === "trust") return "fvir";
+    if (x.inc === "po" && x.only === "yes") return x.cat === "imm" ? "fvir" : "ir";
     if (hits(x).length) return "fvir";
     if (offence(x) || x.act === "po") return x.cat === "imm" ? "fvir" : "ir";
     return "cad";
   }
   function why(x, k) {
     var l = [CAT[x.cat]], bpo = x.inc === "po" && x.only === "yes", off = x.inc === "fvro" ? "Offence: breach of FVRO" : x.inc === "po" ? "Offence: breach of police order" : "An offence is being recorded";
-    if (bpo) return l.concat("A police order breach is the only offence, so it is a normal IR", hits(x).length ? "The conditions you ticked do not change this" : []);
     if (x.cat === "trust") return l.concat("Elder abuse needs an FVIR on every occasion");
-    if (k === "cad") return l.concat("No offence", "No police order", "No alert stating an FVIR is required", "No elder abuse or honour based violence", "No child exposed to family violence", "No declared SFVO warning");
+    if (bpo) return l.concat("A police order breach is the only offence", k === "ir" ? "The parties are not immediate family" : [], hits(x).length ? "The conditions you ticked do not change this" : []);
+    if (k === "cad") return l.concat("No offence", "No police order", "No alert stating an FVIR is required", "No elder abuse or honour based violence", "No child involved in or exposed to family violence", "No declared SFVO warning");
     if (k === "ir") { if (offence(x)) l.push(off); if (x.act === "po") l.push("Police order issued"); return l.concat("No FVIR trigger applies"); }
     if (x.cat === "imm" && offence(x)) l.push(off);
     hits(x).forEach(function (h) { l.push(TRT[h]); }); if (x.cat === "imm" && x.act === "po") l.push("Police order issued"); return l;
@@ -56,6 +56,7 @@ var FV = (function () {
   function todo(x, k) {
     var g = [], l, f = fam(x);
     if (k === "cad") g.push(["CAD write-off must include", "note", ["Full names and dates of birth", "The specific relationship between the parties", "Details of the incident", "Police actions taken", "The reason an FVRO or police order was not sought"], []]);
+    if (x.inc === "po" && x.only === "yes" && x.cat === "imm") g.push(["1-9’s not required", "note", ["OneForce does not ask the 1-9’s for a breach-only report. The rest of the report is the same."], []]);
     if (offence(x)) {
       l = ["Charge the perpetrator where the evidence supports it."];
       if (f) l.push(breach(x) ? "A breach of an FVRO, VRO or police order is a serious offence for arrest. {s.128(1)(b) CIA}" : "These family violence offences are serious offences for arrest: assault, sexual assault, damage to property, kidnapping or deprivation of liberty, or a threat to do any of them. {s.128(1)(c) CIA}");
@@ -67,8 +68,9 @@ var FV = (function () {
     }
     if (x.inc === "fvro") g.push(["Firearms", "note", ["Every FVRO bars the person bound from possessing firearm items or a firearms authorisation. They must give up all of them. {s.14 ROA}", "If they do not, police may enter without a warrant, search for them and seize them. {s.62E ROA}"], ["ss-possess-firearm-under-vro-or-fvro", "ss-seizure-of-firearms-when-under-restraining-order"]]);
     if (f && !breach(x) && (offence(x) || x.safe === "yes")) g.push(["Investigate", "note", ["Investigate whether family violence is being, has been or is likely to be committed. {s.62A ROA}"], ["ss-police-roles-responsibilities-when-investigating", "ss-acts-of-family-violence-term-used"]]);
-    if (x.act === "po") g.push(["Police order", "power", ["Consider the s.30B matters when you decide to make the order and set its terms. {s.30B ROA}", "Use the least restrictive terms that still protect the person. {s.30C(5) ROA}", "Explain the order to the person bound and the person protected: its purpose, duration, terms and effects, the consequences of a breach, and that counselling and support services may help. {s.30E(3) ROA}", "Serve it within 24 hours or it lapses. It runs for 72 hours from service, or a shorter period you set. {s.30F ROA}", "Police cannot extend it or make another on the same facts. {s.30H ROA}", "Once made, police must serve it, even if the circumstances change.", "Assess the firearms risk and give strong consideration to seizing firearms. {s.199, 346 FA}"], ["ss-matters-to-consider-by-police-issuing-police-ord", "ss-when-serving-a-police-order", "ss-duration-of-police-order", "ss-firearms-and-police-orders"]]);
-    if (x.act === "tel") g.push(["Telephone application", "say", ["You must reasonably believe the case meets the s.20(1)(a) or (b) criteria. {s.18(3) ROA}", "You may order the person to remain, or to come with you and wait. If they do not comply, you may arrest and detain them for up to 2 hours. {s.62F ROA}"], ["ss-stop-and-detain-for-the-purpose-of-issuing-a-res", "ss-the-process-of-applying-for-a-restraining-order"]]);
+    if (x.act === "po") g.push(["Police order", "power", ["Consider the s.30B matters when you decide to make the order and set its terms. {s.30B ROA}", "Use the least restrictive terms that still protect the person. {s.30C(5) ROA}", "Explain the order to the person bound and the person protected: its purpose, duration, terms and effects, the consequences of a breach, and that counselling and support services may help. {s.30E(3) ROA}", "Serve it within 24 hours or it lapses. It runs for 72 hours from service, or a shorter period you set. {s.30F ROA}", "To serve it, you may order the person to remain, or to come with you and wait. If they do not comply, or you reasonably believe they will not, you may arrest and detain them for up to 2 hours. {s.62F(1) ROA}", "Police cannot extend it or make another on the same facts. {s.30H ROA}", "Once made, police must serve it, even if the circumstances change.", "Assess the firearms risk and give strong consideration to seizing firearms. {s.199, 346 FA}"], ["ss-matters-to-consider-by-police-issuing-police-ord", "ss-when-serving-a-police-order", "ss-detain-for-service-of-police-order", "ss-duration-of-police-order", "ss-firearms-and-police-orders"]]);
+    if (x.act === "tel") g.push(["Telephone application", "say", ["You must reasonably believe the case meets the s.20(1)(a) or (b) criteria. {s.18(3) ROA}", "You may order the person to remain, or to come with you and wait. If they do not comply, or you reasonably believe they will not, you may arrest and detain them for up to 2 hours. {s.62F(1) ROA}"], ["ss-stop-and-detain-for-the-purpose-of-issuing-a-res", "ss-the-process-of-applying-for-a-restraining-order"]]);
+    if (x.act === "fvro") g.push(["FVRO application", "power", ["Once the order is made but not served, you may order the person to remain, or to come with you and wait. If they do not comply, or you reasonably believe they will not, you may arrest and detain them for up to 2 hours. {s.62F(2) ROA}"], ["ss-stop-and-detain-for-the-purpose-of-issuing-a-res", "ss-service-of-vro", "ss-the-process-of-applying-for-a-restraining-order"]]);
     if (x.act === "reasons") g.push(["Written reasons", "note", ["Record why you did not make a police order or apply for a restraining order. {s.62C(c) ROA}"].concat(x.safe === "no" ? ["Standard wording: ‘No safety concerns held for <victim name> and/or children’."] : []), ["ss-action-to-be-taken-by-police"]]);
     if (x.ftr.child) g.push(["Children", "people", ["If you are concerned for a child’s wellbeing, contact Crisis Care to initiate DCP action: [9223 1111] or [1800 199 008]."].concat(f && !breach(x) ? ["Police order decisions must consider the wellbeing of children. {s.30B(c) ROA}"] : []), ["ss-aftercare", x.act === "po" && "ss-children-police-orders"]]);
     if (x.cat === "trust") g.push(["Orders", "power", ["Police orders and FVROs need a family relationship. A VRO covers personal violence by a person outside the family. {s.4, 6, 30A ROA}"], ["ss-elder-abuse", "ss-what-is-a-restraining-order"]]);
@@ -91,7 +93,7 @@ var FV = (function () {
       return h + (s.cat === "trust" ? "<p>Elder abuse already counts. Tick any others.</p>" : "<p>Tick all that apply.</p>") + '<ul class="tick big">' + TR.map(function (t) { return '<li><label><input type="checkbox" data-fvt="' + t[0] + '"' + (pick[t[0]] ? " checked" : "") + (s.cat === "trust" && t[0] === "elder" ? " disabled" : "") + "><span><b>" + H(t[1]) + "</b>" + (t[2] ? "<small>" + H(t[2]) + "</small>" : "") + "</span></label></li>"; }).join("") + '</ul><div class="acts"><button type="button" class="btn go wide" id="fvgo">' + label() + "</button></div>";
     }
     var k = result(s), w = warn(s);
-    h += '<div class="card"><div class="hd out"><h2>Report</h2><b>' + OUT[k][0] + "</b><p>" + OUT[k][1] + "</p></div>";
+    h += '<div class="card"><div class="hd out"><h2>Report</h2><b>' + OUT[k][0] + "</b><p>" + OUT[k][1] + (k === "fvir" && s.inc === "po" && s.only === "yes" && s.cat === "imm" ? " - Breach Police Order only" : "") + "</p></div>";
     h += "<div><h2>" + I.note + "Why</h2>" + ul(why(s, k)) + "</div>" + (w.length ? '<div class="is nx"><h2>' + I.flag + "Check</h2>" + ul(w) + "</div>" : "");
     h += todo(s, k).map(function (g) { var l = g[3].filter(Boolean); return '<div class="nx stp"><h2>' + I[g[1]] + g[0] + "</h2>" + ul(g[2]) + (l.length ? '<p class="lk">' + l.map(function (e) { return '<a href="#' + e + '">' + H(T(e)) + "</a>"; }).join("") + "</p>" : "") + "</div>"; }).join("");
     return h + '</div><h2 class="sec">Your answers</h2><p>Tap an answer to change it.</p>' + path + '<div class="acts"><a class="btn" href="#' + (s.cat === "imm" ? "ss-immediate-family-reporting-requirements" : s.cat === "ext" ? "ss-extended-family-reporting-requirements" : "ss-elder-abuse") + '">Reporting requirements</a><button type="button" class="btn go" id="fvnew">Start again</button></div>';
