@@ -31,6 +31,23 @@ with sync_playwright() as p:
                 pg.evaluate("x=>{location.hash=x}",i); pg.wait_for_timeout(150); cd.send('Input.synthesizePinchGesture',{'x':200,'y':400,'scaleFactor':3,'relativeSpeed':800}); pg.touchscreen.tap(200,300) if i=='home' else None
                 print('zoom after a pinch on',i,pg.evaluate("visualViewport.scale"))
         cx.close()
+    # FV Pathway: walk every kind of outcome at the smallest and usual sizes; nothing too wide, links work, answers can be changed, nothing is stored
+    walks=[['fvro','imm','t:child,sfvo'],['po','ext','yes','t:child'],['po','imm','yes','t:'],['other','imm','no','t:child','yes','po'],['other','ext','no','t:','no','reasons'],['other','ext','yes','t:sfvo','yes','reasons'],['other','imm','no','t:','no','po'],['other','ext','no','t:','yes','tel'],['other','trust','no','t:']]
+    for vw,sz in ((320,'xl'),(390,None)):
+        cx=b.new_context(viewport={'width':vw,'height':760},service_workers='block'); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); pg.goto('http://127.0.0.1:8123/#fv'); pg.wait_for_selector('.ask')
+        if sz: pg.evaluate("document.documentElement.setAttribute('data-size','xl')")
+        wide=0; got=[]; dead=[]
+        for w in walks:
+            for x in w:
+                if x.startswith('t:'):
+                    for k in filter(None,x[2:].split(',')): pg.click(f'label:has([data-fvt={k}])')
+                    pg.click('#fvgo')
+                else: pg.click(f'[data-fv={x}]')
+                wide+=pg.evaluate("document.documentElement.scrollWidth>innerWidth")
+            got.append(pg.inner_text('.out b')); dead+=pg.evaluate("[...document.querySelectorAll('.lk a')].filter(a=>!a.textContent.trim()).length")and[w] or []
+            top=pg.evaluate("scrollY"); pg.click('#fvnew')
+        for x in ('other','imm','no'): pg.click(f'[data-fv={x}]')
+        pg.click('[data-fvback=cat]'); back=pg.inner_text('.ask'); print('fv',vw,got,'too wide',wide,'blank links',dead,'back to:',back.replace(chr(10),' '),'stored:',pg.evaluate("localStorage.getItem('28w')"),'errors',er); cx.close()
     # Clear on the Home page empties Recent, keeps Saved, and stays cleared
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block'); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); none=pg.locator('.clr').count()
     for i in ('ss-trespass','ss-burglary','ss-caution'): pg.evaluate("x=>{location.hash=x}",i); pg.wait_for_timeout(120)
