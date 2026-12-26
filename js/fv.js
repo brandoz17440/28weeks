@@ -1,4 +1,4 @@
-/* FV Pathway: which report a family violence incident needs, and what to do next.
+/* FV Workflow: which report a family violence incident needs, and what to do next.
    The rules match the FV Pathway app and OneForce Core. Where a police order breach is the only offence, immediate family
    gives an Incident Report (Family Violence) - Breach Police Order only, without the 1-9's. Anyone else gives a normal IR.
    No names, no typing, no narrative. Answers live in memory only and go when the app closes. */
@@ -57,6 +57,7 @@ var FV = (function () {
     var g = [], l, f = fam(x);
     if (k === "cad") g.push(["CAD write-off must include", "note", ["Full names and dates of birth", "The specific relationship between the parties", "Details of the incident", "Police actions taken", "The reason an FVRO or police order was not sought"], []]);
     if (x.inc === "po" && x.only === "yes" && x.cat === "imm") g.push(["1-9’s not required", "note", ["OneForce does not ask the 1-9’s for a breach-only report. The rest of the report is the same."], []]);
+    if (k === "fvir" && !(x.inc === "po" && x.only === "yes" && x.cat === "imm")) g.push(["1-9’s", "note", ["OneForce asks the 1-9’s for this report."], ["fv19"]]);
     if (offence(x)) {
       l = ["Charge the perpetrator where the evidence supports it."];
       if (f) l.push(breach(x) ? "A breach of an FVRO, VRO or police order is a serious offence for arrest. {s.128(1)(b) CIA}" : "These family violence offences are serious offences for arrest: assault, sexual assault, damage to property, kidnapping or deprivation of liberty, or a threat to do any of them. {s.128(1)(c) CIA}");
@@ -95,7 +96,7 @@ var FV = (function () {
     var k = result(s), w = warn(s);
     h += '<div class="card"><div class="hd out"><h2>Report</h2><b>' + OUT[k][0] + "</b><p>" + OUT[k][1] + (k === "fvir" && s.inc === "po" && s.only === "yes" && s.cat === "imm" ? " - Breach Police Order only" : "") + "</p></div>";
     h += "<div><h2>" + I.note + "Why</h2>" + ul(why(s, k)) + "</div>" + (w.length ? '<div class="is nx"><h2>' + I.flag + "Check</h2>" + ul(w) + "</div>" : "");
-    h += todo(s, k).map(function (g) { var l = g[3].filter(Boolean); return '<div class="nx stp"><h2>' + I[g[1]] + g[0] + "</h2>" + ul(g[2]) + (l.length ? '<p class="lk">' + l.map(function (e) { return '<a href="#' + e + '">' + H(T(e)) + "</a>"; }).join("") + "</p>" : "") + "</div>"; }).join("");
+    h += todo(s, k).map(function (g) { var l = g[3].filter(Boolean); return '<div class="nx stp"><h2>' + I[g[1]] + g[0] + "</h2>" + ul(g[2]) + (l.length ? '<p class="lk">' + l.map(function (e) { return '<a href="#' + e + '">' + (e === "fv19" ? "Answer the 1-9’s" : H(T(e))) + "</a>"; }).join("") + "</p>" : "") + "</div>"; }).join("");
     return h + '</div><h2 class="sec">Your answers</h2><p>Tap an answer to change it.</p>' + path + '<div class="acts"><a class="btn" href="#' + (s.cat === "imm" ? "ss-immediate-family-reporting-requirements" : s.cat === "ext" ? "ss-extended-family-reporting-requirements" : "ss-elder-abuse") + '">Reporting requirements</a><button type="button" class="btn go" id="fvnew">Start again</button></div>';
   }
   function label() { var n = Object.keys(pick).filter(function (k) { return pick[k]; }).length; return n ? "Continue with " + n + " ticked" : "None of these apply"; }
@@ -103,5 +104,61 @@ var FV = (function () {
     page: page, order: order, next: next, result: result, todo: todo, warn: warn, why: why,
     answer: function (v) { s[next(s)] = v; }, tick: function (k, on) { pick[k] = on; return label(); }, go: function () { s.ftr = {}; Object.keys(pick).forEach(function (k) { if (pick[k]) s.ftr[k] = true; }); },
     back: function (k) { var o = order(s); o.slice(o.indexOf(k)).forEach(function (x) { delete s[x]; }); if (o.indexOf(k) < o.indexOf("ftr")) pick = {}; }, reset: function () { s = {}; pick = {}; }
+  };
+})();
+
+/* The 1-9's: the FV information questions as OneForce Core asks them, and the text they make.
+   Same questions, options and output as the FV Pathway app. Details are optional. Answers live in memory only. */
+var F19 = (function () {
+  var G = [
+    { k: "ever", sec: "", short: "Violence ever experienced", q: "Detail the violence EVER experienced in this relationship", out: "Violence ever experienced in this relationship", items: ["FV ever been reported to Police previously", "Victim ever been choked / strangled / suffocated", "Victim ever been assaulted / hurt", "Weapons / objects ever been used", "A child / dependant ever been hurt", "A family pet / animal ever been hurt", "Victim ever been threatened", "A child / dependant ever been threatened", "Other family member ever been threatened", "Another person ever been threatened"] },
+    { k: "cc", sec: "Coercion & Control", short: "Coercion and control", q: "What methods of coercion and control are being used?", out: "Coercion and control", items: ["Controls some / all of the things", "Tracks / monitors / stalks / harasses", "Verbally abuses / demeans / gaslights", "Is excessively jealous", "Isolates from family / friends", "Unwanted sexual behaviours", "Creates conflict over children", "Financial control / conflict", "Culture / religion conflict", "Suspect might kill themself", "Suspect might injure themself"] },
+    { k: "risk", sec: "Risk Identifiers", short: "Risk identifiers", q: "Which of these have changed or happened in the last 12-18 months?", out: "Risk identifiers (changed or happened in the last 12-18 months)", items: ["Pregnancy", "Recent birth", "Alcohol issues", "Drug issues", "Mental health issues", "Other health issues", "Separation", "Attempts to separate", "Happening more often", "Getting worse"] },
+    { k: "fear", sec: "Causes for Fear & Safety", short: "Causes for fear and safety", q: "What is the victim scared of, or fears might happen?", out: "Causes for fear and safety", items: ["Victim might be killed", "Child / children might be killed", "Victim might be injured", "Child / children might be injured", "Suspect has access to firearms"] }
+  ], LAST = G.length + 1, NONE = "None identified or reported";
+  function blank() { var o = { now: "", nowD: "" }; G.forEach(function (g) { o[g.k] = { sel: {}, det: {}, none: false }; }); return o; }
+  var f = blank(), at = 0, text = "", edited = false, stale = false, armed = false;
+  function ticked(x, g) { return g.items.map(function (t, i) { return { t: t, i: i }; }).filter(function (y) { return x[g.k].sel[y.i]; }); }
+  function done(i) { return i === 0 ? !!f.now : f[G[i - 1].k].none || ticked(f, G[i - 1]).length > 0; }
+  function sentence(t) { t = String(t || "").trim(); return !t || /[.!?]$/.test(t) ? t : t + "."; }
+  function make(x) {
+    var l = []; if (x.now === "yes") l.push("Violence or threats of violence at this incident" + (x.nowD.trim() ? ": " + sentence(x.nowD) : "."));
+    G.forEach(function (g) { var p = ticked(x, g); if (p.length) l.push(g.out + ":"); p.forEach(function (y) { l.push("- " + y.t + (String(x[g.k].det[y.i] || "").trim() ? ": " + sentence(x[g.k].det[y.i]) : ".")); }); });
+    return "FV INFORMATION:\n" + (l.length ? l.join("\n") : "Nil");
+  }
+  function changed() { armed = false; if (edited) stale = true; }
+  function forward() { for (var i = 0; i < LAST; i++) if (!done(i)) return i; return LAST; }
+  function said(i) { if (i === 0) return f.now === "yes" ? "Yes" : "No"; var g = G[i - 1]; return f[g.k].none ? NONE : ticked(f, g).map(function (y) { return y.t; }).join(", "); }
+
+  function page(H, I) {
+    var h = "", n = at === LAST ? LAST : at, path = "", i, g;
+    for (i = 0; i < n; i++) if (done(i)) path += "<li>" + I.ok + '<button type="button" data-f19at="' + i + '"><small>' + (i ? H(G[i - 1].short) : "Violence or threats at this incident") + "</small>" + H(said(i)) + "</button></li>";
+    if (path) path = '<ol class="path">' + path + "</ol>";
+    var det = function (id, val, label, hint) { return '<textarea class="det" rows="2" data-f19d="' + id + '" aria-label="' + H(label) + '" placeholder="' + H(hint) + '">' + H(val || "") + "</textarea>"; };
+    if (at < LAST) {
+      g = G[at - 1];
+      h += path + '<p class="ask"><small>Question ' + (at + 1) + " of " + LAST + (at === 0 ? ": Violence or Threat of Violence" : g.sec ? ": " + H(g.sec) : "") + "</small>" + (at === 0 ? "Has there been any violence or threats of violence at this incident?" : H(g.q)) + "</p>";
+      if (at === 0) {
+        h += '<div class="opts yn">' + [["yes", "Yes"], ["no", "No"]].map(function (o) { return '<button type="button" data-f19now="' + o[0] + '" aria-pressed="' + (f.now === o[0]) + '"><span>' + o[1] + "</span>" + I.next + "</button>"; }).join("") + "</div>";
+        if (f.now === "yes") h += det("now", f.nowD, "Details of the violence or threats", "What violence or threats, by whom, towards whom (optional)");
+      } else {
+        h += '<ul class="tick big f19">' + g.items.map(function (t, j) { var on = !!f[g.k].sel[j]; return '<li><label><input type="checkbox" data-f19="' + j + '"' + (on ? " checked" : "") + "><span><b>" + H(t) + "</b></span></label>" + (on ? det(j, f[g.k].det[j], "Details: " + t, "Details (optional)") : "") + "</li>"; }).join("") + '<li><label><input type="checkbox" data-f19="none"' + (f[g.k].none ? " checked" : "") + "><span><b>" + NONE + "</b></span></label></li></ul>";
+      }
+      if (at > 0 || f.now === "yes") { var ok = done(at), left = 0; for (i = 0; i < LAST; i++) if (i !== at && !done(i)) left++; h += '<div class="acts"><button type="button" class="btn go wide" id="f19go"' + (ok ? "" : " disabled") + ">" + (!ok ? "Tick an option to continue" : left ? "Continue" : "Show the text") + "</button></div>"; }
+      return h;
+    }
+    if (!edited) text = make(f);
+    h += '<label class="lab" for="f19out">Generated text</label><p>Edit it here if needed, then copy it across.</p>' + (stale ? '<div class="box nt">' + I.note + "<p>You changed an answer after you edited the text. Rebuild the text to include the change. This replaces your edits.</p></div>" : "") + '<textarea class="det out19" id="f19out" rows="12">' + H(text) + "</textarea>";
+    h += '<div class="acts"><button type="button" class="btn go wide" id="f19copy">' + I.copy + "Copy text</button>" + '<button type="button" class="btn" id="f19build"' + (edited ? "" : " hidden") + ">Rebuild from answers</button></div>";
+    return h + '<h2 class="sec">Your answers</h2><p>Tap an answer to change it.</p>' + path + '<div class="acts"><button type="button" class="btn" id="f19new">Clear the 1-9’s</button></div>';
+  }
+  return {
+    page: page, make: make, groups: G, blank: blank, text: function () { return text; },
+    now: function (v) { if (f.now !== v) changed(); f.now = v; if (v === "no") { at = forward(); return true; } return false; },
+    tick: function (j, on) { var x = f[G[at - 1].k]; changed(); if (j === "none") { x.none = on; if (on) x.sel = {}; } else { x.sel[j] = on; if (on) x.none = false; } },
+    detail: function (j, v) { changed(); if (j === "now") f.nowD = v; else f[G[at - 1].k].det[j] = v; },
+    go: function () { at = forward(); }, open: function (i) { at = i; armed = false; },
+    edit: function (v) { var first = !edited; text = v; edited = true; return first; }, build: function () { edited = stale = false; },
+    clear: function () { if (!armed) { armed = true; return false; } f = blank(); at = 0; text = ""; edited = stale = armed = false; return true; }
   };
 })();

@@ -48,6 +48,22 @@ with sync_playwright() as p:
             top=pg.evaluate("scrollY"); pg.click('#fvnew')
         for x in ('other','imm','no'): pg.click(f'[data-fv={x}]')
         pg.click('[data-fvback=cat]'); back=pg.inner_text('.ask'); print('fv',vw,got,'too wide',wide,'blank links',dead,'back to:',back.replace(chr(10),' '),'stored:',pg.evaluate("localStorage.getItem('28w')"),'errors',er); cx.close()
+    # 1-9's: answer all five, type details, edit, rebuild, change an answer, copy, clear; nothing too wide, nothing stored
+    for vw,sz in ((320,'xl'),(390,None)):
+        cx=b.new_context(viewport={'width':vw,'height':760},service_workers='block',permissions=['clipboard-read','clipboard-write']); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); pg.goto('http://127.0.0.1:8123/#home'); pg.wait_for_selector('.tools')
+        if sz: pg.evaluate("document.documentElement.setAttribute('data-size','xl')")
+        w=lambda: pg.evaluate("document.documentElement.scrollWidth>innerWidth"); wide=0; tile=pg.inner_text('.tools a:nth-child(5)'); pg.click('.tools a:nth-child(5)'); wide+=w(); pg.click('.seg.two a >> nth=1'); pg.wait_for_selector('.opts.yn'); wide+=w()
+        pg.click('[data-f19now=yes]'); pg.fill('[data-f19d=now]','Suspect threatened the victim'); wide+=w(); pg.click('#f19go')
+        blocked=pg.is_disabled('#f19go'); pg.click('label:has([data-f19="1"])'); pg.fill('[data-f19d="1"]','Two years ago, not reported'); pg.click('label:has([data-f19="6"])'); kept=pg.input_value('[data-f19d="1"]'); wide+=w(); pg.click('#f19go')
+        pg.click('label:has([data-f19="0"])'); pg.click('label:has([data-f19=none])'); only=pg.locator('.f19 input:checked').count(); wide+=w(); pg.click('#f19go')
+        pg.click('label:has([data-f19="6"])'); pg.click('#f19go'); pg.click('label:has([data-f19="4"])'); wide+=w(); last=pg.inner_text('#f19go'); pg.click('#f19go'); pg.wait_for_selector('#f19out'); wide+=w(); out=pg.input_value('#f19out')
+        fits=pg.evaluate("(()=>{const o=document.querySelector('#f19out');return o.scrollHeight<=o.clientHeight+2})()"); hid=pg.is_hidden('#f19build'); pg.click('#f19copy'); pg.wait_for_timeout(200); clip=pg.evaluate('navigator.clipboard.readText()')==out
+        pg.fill('#f19out',out+' Edited.'); shown=pg.is_visible('#f19build'); pg.click('[data-f19at="3"]'); pg.click('label:has([data-f19="7"])'); pg.click('#f19go'); keep=pg.input_value('#f19out').endswith('Edited.'); note=pg.locator('.box.nt').count(); pg.click('#f19build'); re_=pg.input_value('#f19out'); wide+=w()
+        pg.click('.seg.two a >> nth=0'); pg.wait_for_selector('.ask'); pg.click('.seg.two a >> nth=1'); pg.wait_for_selector('#f19out'); still=pg.input_value('#f19out')==re_
+        pg.click('#f19new'); a1=pg.inner_text('#f19new'); pg.click('#f19new'); gone=pg.locator('.opts.yn').count(); pg.click('#back'); pg.wait_for_timeout(150)
+        print("1-9's",vw,'| tile:',tile,'| too wide',wide,'| blocked until ticked',blocked,'| detail kept',bool(kept),'| none clears others',only==1,'| last button:',last,'| text fits',fits,'| rebuild hidden then shown',hid,shown,'| copied',clip,'| edit kept, note',keep,note,'| rebuilt','Attempts to separate' in re_ and 'Edited' not in re_,'| kept across tabs',still,'| clear:',a1,gone,'| back to',pg.evaluate('location.hash'),'| stored',pg.evaluate("localStorage.getItem('28w')"),er)
+        if vw==390: print(out)
+        cx.close()
     # Clear on the Home page empties Recent, keeps Saved, and stays cleared
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block'); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); none=pg.locator('.clr').count()
     for i in ('ss-trespass','ss-burglary','ss-caution'): pg.evaluate("x=>{location.hash=x}",i); pg.wait_for_timeout(120)

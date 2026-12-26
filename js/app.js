@@ -1,7 +1,7 @@
-/* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Pathway rules live in js/fv.js. */
+/* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-25d";
+  var BUILD = "2026-12-26a";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -38,7 +38,7 @@
   /* ---------- pages ---------- */
   var P = {};
   P.home = function () {
-    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drug lookup</span></a><a href="#fv" data-f="people">' + I.people + "<span>FV Pathway</span></a></div>";
+    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drug lookup</span></a><a href="#fv" data-f="people">' + I.people + "<span>FV Workflow &amp; 1-9’s</span></a></div>";
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; }).slice(0, 4);
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
@@ -140,8 +140,13 @@
   };
   function again() { return '<div class="acts"><button class="btn go" data-step="0">Start again</button></div>'; }
 
-  /* FV Pathway */
-  P.fv = function () { return head("FV Pathway", "Answer the questions to see which report to submit and what to do next.", I.people) + FV.page(H, I, function (i) { return BY[i].t; }, function (r) { if (!(r in seen)) { var x = Search.run(r).list[0], e = x && E[x.i], m = /^\S*?\.(\d+[A-Z]*)\S*(?:, \S+)* (.+)$/.exec(r); seen[r] = !!(e && m && new RegExp("\\b" + m[1] + "\\b[^.;]{0,25}\\b" + m[2] + "\\b").test((e.r || "") + " . " + e.h.replace(/<[^>]+>/g, ""))); } return seen[r]; }); };
+  /* FV Workflow & 1-9's: one page, two tabs */
+  var FVT = "FV Workflow &amp; 1-9’s";
+  function fvTabs(n) { return '<div class="seg two"><a href="#fv"' + (n ? "" : ' aria-current="page"') + '>FV Workflow</a><a href="#fv19"' + (n ? ' aria-current="page"' : "") + ">1-9’s</a></div>"; }
+  P.fv19 = function () { return head(FVT, "Tick what applies and add details if you have them. Your answers clear when the app closes, so copy the text first.", I.people) + fvTabs(1) + F19.page(H, I); };
+  function grow(a) { a.style.height = "auto"; a.style.height = a.scrollHeight + 2 + "px"; }
+  function f19Step(k) { var y = window.scrollY; view.innerHTML = P.fv19(); finish("fv19"); enter(k); if (!k) { window.scrollTo(0, y); return; } var a = $(".path + .ask"); window.scrollTo(0, a ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
+  P.fv = function () { return head(FVT, "Answer the questions to see which report to submit and what to do next.", I.people) + fvTabs(0) + FV.page(H, I, function (i) { return BY[i].t; }, function (r) { if (!(r in seen)) { var x = Search.run(r).list[0], e = x && E[x.i], m = /^\S*?\.(\d+[A-Z]*)\S*(?:, \S+)* (.+)$/.exec(r); seen[r] = !!(e && m && new RegExp("\\b" + m[1] + "\\b[^.;]{0,25}\\b" + m[2] + "\\b").test((e.r || "") + " . " + e.h.replace(/<[^>]+>/g, ""))); } return seen[r]; }); };
   var seen = {};
   function fvStep(k) { view.innerHTML = P.fv(); finish("fv"); enter(k); var a = $(".ask"), n = view.querySelectorAll(".path li").length; window.scrollTo(0, a && n > 2 ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
 
@@ -184,7 +189,8 @@
     if (r.fixed) h += '<p class="foot" style="padding-bottom:0">Showing results for <b>' + H(r.fixed) + "</b>.</p>";
     if (d.length && d.length < 5) h += '<div data-f="drug"><h2 class="sec">Drugs</h2><ul class="rows">' + d.map(function (x) { return drugRow(x, d.length === 1); }).join("") + "</ul></div>";
     if (/licen|mdl|natd|authority to drive|disqual|suspend|demerit/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#drive" data-f="road">' + badge("road") + '<b>No Authority to Drive</b><small>Answer questions to reach the outcome</small></a></li></ul>';
-    if (/family violence|domestic|\b(fv|fdv|dv|fvir|fvro)\b|police order|cad write/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv" data-f="people">' + badge("people") + '<b>FV Pathway</b><small>Answer questions to see which report to submit</small></a></li></ul>';
+    if (/family violence|domestic|\b(fv|fdv|dv|fvir|fvro)\b|police order|cad write/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv" data-f="people">' + badge("people") + '<b>' + FVT + '</b><small>Answer questions to see which report to submit</small></a></li></ul>';
+    if (/\b1(?: ?(?:-|–|to) ?| )9|coerci|risk identif|fv information/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv19" data-f="people">' + badge("people") + '<b>1-9’s</b><small>Answer the questions and copy the text</small></a></li></ul>';
     if (/^(caution|rights?|read .*rights)/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#rights" data-f="power">' + badge("power", I.say) + '<b>Rights and requirements</b><small>Large text to read from</small></a></li></ul>';
     if (l.length) h += '<h2 class="sec">' + (r.loose ? "No entry has every word. Closest matches" : l.length + (l.length === 1 ? " entry" : " entries")) + '</h2><ul class="rows">' + l.slice(0, 60).map(function (x) { var e = E[x.i]; return row(e, '<span class="ch" data-f="' + FAM[e.c] + '">' + H(C[e.c].t) + "</span>", "<small>" + Search.mark(Search.snip(x), r.words) + "</small>" + (e.o && penShort(e) ? '<small class="pn">Penalty: ' + H(penShort(e)) + "</small>" : "")); }).join("") + "</ul>" + (l.length > 60 ? '<p class="foot">Showing the first 60. Add a word to narrow the search.</p>' : "");
     else if (!d.length) h += '<p class="empty">Nothing in the guide matches “' + H(query) + '”. Try fewer words, or a section number such as s.128 CIA.</p>';
@@ -225,8 +231,8 @@
   /* ---------- routing ---------- */
   function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (k !== "launch") document.documentElement.classList.remove("launch"); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
   function finish(h) {                                       /* colour of the page, emphasis, progress bar */
-    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
-    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv") view.querySelectorAll(".nx").forEach(dress);
+    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
+    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv") view.querySelectorAll(".nx").forEach(dress); if (h === "fv19") view.querySelectorAll(".det").forEach(grow);
     var pe = $(".card .pe"); if (pe) wrap(pe, FIG, "em.r, a, h2", function () { return "fig"; }); prog();
   }
   function show() {
@@ -246,6 +252,7 @@
 
   document.addEventListener("click", function (ev) {
     var t = ev.target, a, b, e;
+    if ((a = t.closest(".seg.two a"))) { ev.preventDefault(); if (a.getAttribute("href") !== "#" + cur) { fwd = true; move = "tab"; location.replace(a.getAttribute("href")); } return; }
     if ((a = t.closest('a[href^="#"]'))) { fwd = true; move = a.closest(".tabs") ? "tab" : "fwd"; if (a.getAttribute("href") === "#" + cur) { fwd = false; move = ""; window.scrollTo(0, 0); } return; }
     if ((a = t.closest("em.r"))) { q.value = a.textContent.trim(); find(q.value); return; }
     if (!(b = t.closest("button"))) return; e = BY[cur];
@@ -263,11 +270,17 @@
     else if (b.dataset.fvback) { FV.back(b.dataset.fvback); fvStep("back"); }
     else if (b.id === "fvgo") { FV.go(); fvStep("fwd"); }
     else if (b.id === "fvnew") { FV.reset(); fvStep("back"); }
+    else if (b.dataset.f19now) f19Step(F19.now(b.dataset.f19now) ? "fwd" : "");
+    else if (b.dataset.f19at) { F19.open(+b.dataset.f19at); f19Step("back"); }
+    else if (b.id === "f19go") { F19.go(); f19Step("fwd"); }
+    else if (b.id === "f19copy") copy($("#f19out").value, "1-9’s copied");
+    else if (b.id === "f19build") { F19.build(); f19Step(""); toast("Text rebuilt from your answers"); }
+    else if (b.id === "f19new") { if (F19.clear()) f19Step("back"); else b.textContent = "Tap again to clear every answer"; }
     else if (b.dataset.set) { S[b.dataset.set] = b.dataset.v; keep(); if (b.dataset.v) document.documentElement.setAttribute("data-" + b.dataset.set, b.dataset.v); else document.documentElement.removeAttribute("data-" + b.dataset.set); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }
   });
   function plain(h) { var d = document.createElement("div"); d.innerHTML = h.replace(/<li>/g, "<li>\n- ").replace(/<\/(p|tr|h4)>/g, "$&\n").replace(/<(p|ul|h4)[ >]/g, "\n$&").replace(/<\/t[dh]>/g, "$& | ").replace(/<br\/?>/g, " "); return d.textContent.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim(); }
-  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.dataset.fvt) $("#fvgo").textContent = FV.tick(t.dataset.fvt, t.checked); else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
-  document.addEventListener("input", function (ev) { var t = ev.target; if (t.id === "fw") { F.w = t.value; $("#ol").innerHTML = offs(); } else if (t.id === "dw") { dw = t.value; $("#dl").innerHTML = drugList(); } else if (t === q) { clearTimeout(find.t); find.t = setTimeout(function () { find(q.value); }, 90); } });
+  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.dataset.f19) { F19.tick(t.dataset.f19, t.checked); f19Step(""); var c = $('[data-f19="' + t.dataset.f19 + '"]'); if (c) c.focus({ preventScroll: true }); } else if (t.dataset.fvt) $("#fvgo").textContent = FV.tick(t.dataset.fvt, t.checked); else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
+  document.addEventListener("input", function (ev) { var t = ev.target; if (t.dataset.f19d) { F19.detail(t.dataset.f19d, t.value); grow(t); } else if (t.id === "f19out") { if (F19.edit(t.value)) $("#f19build").hidden = false; grow(t); } else if (t.id === "fw") { F.w = t.value; $("#ol").innerHTML = offs(); } else if (t.id === "dw") { dw = t.value; $("#dl").innerHTML = drugList(); } else if (t === q) { clearTimeout(find.t); find.t = setTimeout(function () { find(q.value); }, 90); } });
   $("#find").addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(find.t); find(q.value); q.blur(); });
   window.addEventListener("hashchange", show);
   ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (ev) { ev.preventDefault(); }, { passive: false }); });   /* no pinch to zoom; About has text sizes */

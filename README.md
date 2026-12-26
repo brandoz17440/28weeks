@@ -8,7 +8,7 @@ Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not e
 - Rights and requirements: caution, s.28, s.30, s.31, s.70, s.72, s.137/138, breath test requirements and orders in large text.
 - No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
 - Drug lookup: 57 substances with Schedule and offence section.
-- FV Pathway: questions that lead to FVIR, IR or CAD write-off, with next steps. It takes no names and stores no answers. Outcomes match the FV Pathway app and OneForce Core.
+- FV Workflow & 1-9's: two tabs. FV Workflow asks questions that lead to FVIR, IR or CAD write-off, with next steps. 1-9's asks the five FV information questions, takes optional details and makes text to edit and copy. Answers stay in memory and clear when the app closes. Outcomes and text match the FV Pathway app and OneForce Core.
 - Works with no signal after the first visit.
 - Colour shows the subject: blue powers and rights, green crime, purple drugs and liquor, orange road, pink people. Inside an entry: gold penalty, blue infringement and words to say, red serious offence or "must not", green defence, grey note.
 - Emphasis (`dress` in `js/app.js`) marks words already in the guide: must, must not, reasonable suspicion, time limits, and the closing "and" / "or" of list items. It adds no words.
@@ -24,7 +24,7 @@ Nothing searched, ticked or saved leaves the phone. Saved and recent entries, te
 - `data/guide.json`: every chapter, entry, offence card, licence outcome and drug. One record per line.
 - `js/search.js`: search, Act abbreviations and the slang list (`SAME`).
 - `js/app.js`: screens and tools.
-- `js/fv.js`: FV Pathway rules and next steps. `node tools/fvcheck.js path/to/fv/index.html` compares every combination of answers with the FV Pathway app.
+- `js/fv.js`: FV Workflow rules, next steps and the 1-9's. `node tools/fvcheck.js path/to/fv/index.html` compares every outcome, and 20,000 random sets of 1-9's answers, with the FV Pathway app.
 - `sw.js`: offline copy.
 - `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`.
 
