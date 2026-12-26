@@ -136,18 +136,14 @@ SRC={0:'Criminal Investigation Act 2006; Government Railways Act 1904 (09-i0-00,
 CT={6:'Criminal responsibility',7:'Criminal Code offences',5:'Out of control gatherings & unlawful assemblies',10:'Misuse of drug offences and powers'}
 chapters=[dict(t=CT.get(i) or nice(c['title']),id=c['id'],**({'src':SRC[i]} if i in SRC else {})) for i,c in enumerate(CH)]
 s=BeautifulSoup(open('src/guide.html',encoding='utf-8').read(),'lxml')
-# About page: the document's own description and the fine print. Personal notes and names stay out of the app.
-F=[str(x) for x in s.select_one('.sheet.front').children if getattr(x,'name',None)]
-fine=next(i for i,x in enumerate(F) if 'FINE PRINT' in x)
-front=''.join(F[:4]+F[fine:fine+2]).replace(' (the date published is provided on the cover)','')+'<p>This document is NOT endorsed by WAPOL.</p>'
-assert 'class="sig"' not in front and front.count('<p>')==5, front
-os.makedirs('data',exist_ok=True)
+# About page wording is in about.md, not here. The guide's front notes stay out of the app.
+os.makedirs('app/data',exist_ok=True)
 J=lambda x: json.dumps(x,ensure_ascii=False,separators=(',',':'))
-with open('data/guide.json','w',encoding='utf-8') as f:
-    f.write('{"version":"V17.0","date":"04/11/2026",\n"front":'+J(front)+',\n"chapters":[\n'+',\n'.join(map(J,chapters))+'],\n"drive":{\n'+',\n'.join(J(k)+':'+J(v) for k,v in drive.items())+'},\n"drugs":[\n'+',\n'.join(map(J,drugs))+'],\n"entries":[\n'+',\n'.join(map(J,out))+']}\n')
-json.load(open('data/guide.json'))
+with open('app/data/guide.json','w',encoding='utf-8') as f:
+    f.write('{"version":"V17.0","date":"04/11/2026",\n"chapters":[\n'+',\n'.join(map(J,chapters))+'],\n"drive":{\n'+',\n'.join(J(k)+':'+J(v) for k,v in drive.items())+'},\n"drugs":[\n'+',\n'.join(map(J,drugs))+'],\n"entries":[\n'+',\n'.join(map(J,out))+']}\n')
+json.load(open('app/data/guide.json'))
 from collections import Counter
-print('offences',len(review),Counter(x[2] for x in review),os.path.getsize('data/guide.json')//1024,'KB')
-print([c['t'] for c in chapters]); print(front[:300])
+print('offences',len(review),Counter(x[2] for x in review),os.path.getsize('app/data/guide.json')//1024,'KB')
+print([c['t'] for c in chapters])
 ts=sorted({o['t'] for o in out}|{o.get('g','') for o in out}); print(' | '.join(ts)[:9000])
 print({k:INF[k] for k in list(INF)[:14]})

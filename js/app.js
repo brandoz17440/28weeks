@@ -1,7 +1,7 @@
 /* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-26a";
+  var BUILD = "2026-12-26b";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -43,7 +43,7 @@
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     h += '<h2 class="sec" data-f="power">Quick guide</h2><ul class="rows">' + E.filter(function (e) { return e.c === 0 && (!e.g || /power of arrest|CIA (non-)?serious|non-serious/i.test(e.t)); }).map(function (e) { return row(e); }).join("") + '<li><a class="row" href="#' + C[0].id + '"><b>All quick guide entries</b></a></li></ul>';
-    return h + '<p class="foot">Version ' + G.version + ', law checked to 5 November 2026. <a href="#about">About, text size and offline use</a></p>';
+    return h + '<p class="foot">Version ' + G.version + ', law checked to 5 November 2026. <a href="#about" id="abl">' + H(ABT.link) + "</a></p>";
   };
   P.chapters = function () {
     return head("Chapters") + '<ul class="rows ic1">' + C.map(function (c, i) { return '<li><a class="row" href="#' + c.id + '" data-f="' + FAM[i] + '">' + badge(FAM[i]) + "<b>" + H(c.t) + '</b><span class="rf">' + E.filter(function (e) { return e.c === i; }).length + "</span></a></li>"; }).join("") + "</ul>";
@@ -173,12 +173,35 @@
   function drugList() { var l = drugHits(dw); return l.length ? '<ul class="rows">' + l.map(function (d) { return drugRow(d, l.length === 1); }).join("") + "</ul>" : '<p class="empty">Not in the guide’s list. ' + A("ss-poison-schedules", "Poison Schedules") + " explains how a substance is classified.</p>"; }
 
   /* about */
+  /* About page wording lives in about.md so it can be edited on GitHub. The app reads it fresh whenever there is signal. */
+  var ABT = { html: "", steps: "", privacy: "", link: "About, text size and offline use" };
+  function aboutText(t) {
+    var o = { html: "", steps: "", privacy: "", link: "" }, para = [], list = [], m;
+    function line(s) { return H(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+    function flush() { if (para.length) o.html += "<p>" + para.join("<br>") + "</p>"; if (list.length) o.html += "<ul><li>" + list.join("</li><li>") + "</li></ul>"; para = []; list = []; }
+    t.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(function (s) {
+      s = s.trim(); if (/^\/\//.test(s)) return;
+      if ((m = /^(iphone steps|privacy note|main screen link)\s*:\s*(.*)$/i.exec(s))) { flush(); o[{ i: "steps", p: "privacy", m: "link" }[m[1].charAt(0).toLowerCase()]] = m[2]; }
+      else if ((m = /^(#+)\s*(.+)$/.exec(s))) { flush(); o.html += m[1].length === 1 ? '<h1 class="about">' + line(m[2]) + "</h1>" : "<h4>" + line(m[2]) + "</h4>"; }
+      else if ((m = /^[-•*]\s+(.+)$/.exec(s))) { if (para.length) flush(); list.push(line(m[1])); }
+      else if (!s) flush(); else { if (list.length) flush(); para.push(line(s)); }
+    });
+    flush(); o.link = o.link || "About"; return o;
+  }
+  function loadAbout() {                                     /* the stored copy straight away, then the newest one */
+    var fresh = false;
+    if (window.caches) caches.match("about.md").then(function (r) { return r && r.text(); }).then(function (t) { if (t !== undefined && !fresh) setAbout(t); }).catch(function () {});
+    fetch("about.md", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { fresh = true; setAbout(t); }).catch(function () {});
+  }
+  function setAbout(t) {
+    if (t === setAbout.t) return; setAbout.t = t; ABT = aboutText(t); if (!G) return; var l = $("#abl"), y = window.scrollY; if (l) l.textContent = ABT.link; if (cur === "about") { view.innerHTML = P.about(); finish("about"); window.scrollTo(0, y); }
+  }
   P.about = function () {
     var solo = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     function seg(k, l) { return '<div class="seg" role="group" aria-label="' + l + '">' + (k === "size" ? [["", "Standard"], ["l", "Large"], ["xl", "Largest"]] : [["", "Auto"], ["light", "Day"], ["dark", "Night"]]).map(function (x) { return '<button type="button" data-set="' + k + '" data-v="' + x[0] + '" aria-pressed="' + ((S[k] || "") === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
     return head("About") + '<h2 class="sec" style="padding-top:6px">Text size</h2>' + seg("size", "Text size") + '<h2 class="sec">Colours</h2>' + seg("theme", "Colours") +
-      '<h2 class="sec">Offline use</h2><p id="off">' + offText() + "</p>" + (solo ? "" : "<p style=\"margin-top:8px\">On an iPhone: open this page in Safari, tap Share, then Add to Home Screen. Open it once from the new icon while you have signal.</p>") +
-      '<p class="foot">Nothing you search, tick or save leaves this phone.</p><div class="doc" style="border-top:1px solid var(--line);margin-top:14px">' + G.front + '</div><h2 class="sec">Act abbreviations</h2><dl class="kv">' + Search.ACTS.map(function (a) { return "<dt>" + H(a[0]) + "</dt><dd>" + H(a[1]) + "</dd>"; }).join("") + '</dl><h2 class="sec">Change log</h2><ul class="rows">' + E.filter(function (e) { return /change-log/.test(e.id); }).map(function (e) { return row(e); }).join("") + '</ul><p class="foot">Guide ' + G.version + " (" + G.date + "), app build " + BUILD + "</p>";
+      '<h2 class="sec">Offline use</h2><p id="off">' + offText() + "</p>" + (solo || !ABT.steps ? "" : "<p style=\"margin-top:8px\">" + H(ABT.steps) + "</p>") +
+      (ABT.privacy ? '<p class="foot">' + H(ABT.privacy) + "</p>" : "") + (ABT.html ? '<div class="doc" style="border-top:1px solid var(--line);margin-top:14px">' + ABT.html + "</div>" : "") + '<h2 class="sec">Act abbreviations</h2><dl class="kv">' + Search.ACTS.map(function (a) { return "<dt>" + H(a[0]) + "</dt><dd>" + H(a[1]) + "</dd>"; }).join("") + '</dl><h2 class="sec">Change log</h2><ul class="rows">' + E.filter(function (e) { return /change-log/.test(e.id); }).map(function (e) { return row(e); }).join("") + '</ul><p class="foot">Guide ' + G.version + " (" + G.date + "), app build " + BUILD + "</p>";
   };
   var ready = false, noOff = false; function offText() { return ready ? "Ready. The whole guide is stored on this phone and opens with no signal."   : !noOff && "serviceWorker" in navigator && location.protocol === "https:" ? "Saving the guide to this phone." : "This copy needs signal to open."; }
 
@@ -286,6 +309,7 @@
   ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (ev) { ev.preventDefault(); }, { passive: false }); });   /* no pinch to zoom; About has text sizes */
 
   /* ---------- start ---------- */
+  loadAbout(); document.addEventListener("visibilitychange", function () { if (!document.hidden) loadAbout(); });
   fetch("data/guide.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     G = d; E = d.entries; C = d.chapters; E.forEach(function (e) { BY[e.id] = e; }); Search.build(E, C); show();
   }).catch(function () { view.innerHTML = '<p class="empty">The guide did not load. Check your signal, then <a href="">open it again</a>.</p>'; });

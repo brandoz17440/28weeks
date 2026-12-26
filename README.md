@@ -28,6 +28,14 @@ Nothing searched, ticked or saved leaves the phone. Saved and recent entries, te
 - `sw.js`: offline copy.
 - `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`.
 
+## Change the About page wording
+
+1. Open `about.md` in this repository and tap the pencil.
+2. Change the wording. The notes at the top of the file explain the few symbols it uses.
+3. Tap **Commit changes**.
+
+There is no version number to change. GitHub rebuilds the site, then phones pick up the new wording the next time they open the app with signal. `python3 tools/abouttest.py` tests this.
+
 ## Release an update
 1. Change the content.
 2. Change `VERSION` in `sw.js` and `BUILD` in `js/app.js`.
