@@ -153,3 +153,11 @@ main[data-in] .path li:last-child svg { animation: pop .3s cubic-bezier(.3,1.7,.
 .bump svg { animation: bump .38s ease-out; } .toast:not([hidden]) { animation: up .28s cubic-bezier(.2,.9,.3,1.1); } details.dg[open] > :not(summary) { animation: rise .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media print { .top, .tabs, .acts, .toast { display: none; } }
+/* iOS 26 can lay a blur behind the clock when the app changes page. It takes a solid colour instead from a strip pinned to
+   the top edge, so iPhones and iPads get one in the header's green, with the same green as the page's root colour. */
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) {
+  html { background-color: var(--deep); } body { min-height: 100vh; min-height: 100dvh; }
+  .edge { display: block; position: fixed; z-index: 8; top: 0; left: 0; width: 100%; height: max(6px, env(safe-area-inset-top)); background-color: var(--deep); pointer-events: none; }
+}
+@media print { .edge { display: none; } }
