@@ -61,7 +61,7 @@ var DIVERT = (function (FLOW) {
     if (x.form === "amb") l.push("No set amount. You must be satisfied that it is simple possession.");
     if (x.drug === "none") l.push("Find the drug in Schedule V and take a quarter of that amount. If Schedule V does not list it, ask the Drug Diversion Coordinator: 9454 1454.", "Make sure it is a prohibited drug. Some medicines fall under the Medicines and Poisons Act instead.");
     if (x.form === "wt" && x.drug !== "none") l.push("The limit for " + x.drug + " is " + quarter(x.drug) + ".");
-    l.push("A past CIR does not rule out an ODIR.");
+    l.push("A past CIR does not rule out an ODIR.", "The amount and history rules are WA Police policy, not legislation. If in doubt, ask the Drug Diversion Coordinator: 9454 1454.");
     return { hd: ["Outcome", "You may give an ODIR", "An adult, for personal use, and nothing in their history rules it out."], cards: [
       { c: "pe nx", i: "flag", h: "Check", u: l, l: ["ss-eligible-drug-quantities", x.drug === "none" && "drugs"] },
       { c: "is nx", i: "flag", h: "Time limit", u: ["They must finish 3 sessions within 42 days."] },

@@ -5,6 +5,7 @@ Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not e
 ## What it does
 - Searches the whole guide by word, section (`s.68 CIA`), drug or infringement code (`703`). Common slang and misspellings work.
 - Drink & drug driving, Young offenders, CIR & ODIR: questions that lead to the offence, penalty and next steps, the options open before court, or whether a person can have a drug diversion notice.
+- Search warrant: a tick-off checklist from the briefing to the paperwork, with the words to say on camera. Ticks stay on the phone for 12 hours. No names, addresses or notes are kept.
 - Offence cards: penalty, infringement and arrest for 248 offences.
 - Rights and requirements: caution, s.28, s.30, s.31, s.70, s.72, s.137/138, breath test requirements and orders in large text.
 - No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
@@ -28,6 +29,7 @@ Nothing searched, ticked or saved leaves the phone. Saved and recent entries, te
 - `js/fv.js`: FV Workflow rules, next steps and the 1-9's. `node tools/fvcheck.js path/to/fv/index.html` compares every outcome, and 20,000 random sets of 1-9's answers, with the FV Pathway app.
 - `js/ride.js`: E-scooters & e-bikes, the workflow and the quick guide. `node tools/ridecheck.js` walks every path and checks the amounts, links and seizure rules. When the Regulations change, update the amounts in both files.
 - `js/flow.js`: the question engine for the next three. `js/drink.js`: Drink & drug driving. `js/young.js`: Young offenders and the Schedule 1 and 2 lists. `js/divert.js`: CIR & ODIR. `node tools/flowcheck.js` walks every path and compares the penalties with the guide. `python3 tools/flowtest.py` runs them in a browser. When the law changes, update the amounts here as well as in the guide.
+- `js/warrant.js`: the Search warrant checklist. Each step is one line in `ST`. `node tools/warrantcheck.js` checks the links, sections and the points the Act decides. `python3 tools/warranttest.py` runs it in a browser.
 - `sw.js`: offline copy.
 - `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`. `tools/order.json` holds the entry order the hand-set lists in `build_data.py` count by, so leave it as it is when entries are added.
 

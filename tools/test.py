@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'tools')
 from shots import *
 import json
-G=json.load(open('data/guide.json')); ids=[e['id'] for e in G['entries']]+[c['id'] for c in G['chapters']]+['home','chapters','offences','saved','rights','drive','drugs','about','ride','rideguide','fv','fv19','drink','drinkguide','young','youngsch','cir']
+G=json.load(open('data/guide.json')); ids=[e['id'] for e in G['entries']]+[c['id'] for c in G['chapters']]+['home','chapters','offences','saved','rights','drive','drugs','about','ride','rideguide','fv','fv19','drink','drinkguide','young','youngsch','cir','warrant']
 from bs4 import BeautifulSoup; import re
 nz=lambda s: re.sub(r'\s+','',s)
 with sync_playwright() as p:

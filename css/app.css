@@ -143,7 +143,12 @@ details.dg > summary { list-style: none; cursor: pointer; } details.dg > summary
   table.fg td { position: relative; border: 0; padding: 6px 12px 6px 7.4em; } table.fg td::before { position: absolute; left: 12px; color: var(--soft); }
   table.fg td:nth-child(1)::before { content: "Offence"; } table.fg td:nth-child(2)::before { content: "Legislation"; } table.fg td:nth-child(3)::before { content: "Action"; } table.fg td:nth-child(4)::before { content: "Seizure"; } table.fg td:nth-child(5)::before { content: "Description"; }
 }
-@media (min-width: 700px) { .tools { grid-template-columns: repeat(3, 1fr); } .chev { left: auto; right: 0; } .brand { padding-left: max(var(--pad), calc(50% - 378px)); } }
+/* search warrant checklist */
+.wb { display: flex; gap: 4px; margin: 16px 0 0; } .wb i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(var(--gs), var(--gs)) 0 / calc(var(--n) * 100%) 100% no-repeat var(--line); transition: background-size .25s; } .wb i.on { outline: 2px solid var(--act); outline-offset: 2px; }
+.ask small #wn { float: right; } .wl label { align-items: start !important; } .wl .q b { font-weight: 500; font-size: 1.16rem; line-height: 1.42; } .wl .q { background: var(--bb); border-radius: 12px; border: 0; margin-bottom: 8px; } .wl .q small { margin-top: 5px; } .wl li:last-child { border-bottom: 0; }
+.ck { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; } .bl { font-style: italic; border-bottom: 2px dashed var(--act); } h2.sec + .wl { margin-top: 8px; } .wl + .card { margin-top: 18px; } .ws .rf.all { color: var(--gt); } .ws [aria-current] b { color: var(--act); font-weight: 800; }
+.tools a:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 76px; align-content: center; grid-template-columns: auto 1fr; align-items: center; }
+@media (min-width: 700px) { .tools { grid-template-columns: repeat(3, 1fr); } .tools a:last-child:nth-child(odd) { grid-column: auto; min-height: 104px; align-content: space-between; grid-template-columns: none; align-items: normal; } .chev { left: auto; right: 0; } .brand { padding-left: max(var(--pad), calc(50% - 378px)); } }
 
 /* motion: short, transform and opacity only, and off when the phone's Reduce Motion is on */
 html, main { overflow-x: clip; }
