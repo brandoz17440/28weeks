@@ -1,7 +1,7 @@
-/* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js. */
+/* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js, e-scooters and e-bikes in js/ride.js. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-26c";
+  var BUILD = "2026-12-28a";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -14,6 +14,7 @@
     drug: '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M9.4 9.1l5.2 6"/></svg>',
     save: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>', copy: '<svg viewBox="0 0 24 24"><path d="M9 8h11v12H9zM5 16H4V4h11v1"/></svg>', flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>',
     power: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 2.7v5.6c0 4.6-3.1 7.9-7.5 9.7-4.4-1.8-7.5-5.1-7.5-9.7V5.7zM8.8 12l2.3 2.3 4.2-4.4"/></svg>',
+    ride: '<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="18.8" cy="18" r="2.2"/><path d="M7.2 18h6.3c0-2.8 1.9-4.9 4.6-5.2M12.6 5h3.6l2.2 10.8"/></svg>',
     people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c0-3.4 2.6-5.6 6-5.6s6 2.2 6 5.6M16 5.2a3.2 3.2 0 010 5.9M17.6 14.4c2.1.7 3.4 2.5 3.4 5.1"/></svg>',
     fine: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg>', cuffs: '<svg viewBox="0 0 24 24"><path d="M8 13V6.4a1.5 1.5 0 013 0V11 4.5a1.5 1.5 0 013 0V11 6a1.5 1.5 0 013 0v8.6c0 3.7-2.2 6.1-5.6 6.1-2.7 0-4.1-1.2-5.3-3.4l-2.2-4c-.8-1.6 1.3-2.7 2.3-1.3L8 14.2"/></svg>',
     note: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>', speak: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8.5L7 20v-4H4zM8 9h8M8 12.3h5"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
@@ -38,7 +39,7 @@
   /* ---------- pages ---------- */
   var P = {};
   P.home = function () {
-    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drug lookup</span></a><a href="#fv" data-f="people">' + I.people + "<span>FV Workflow &amp; 1-9’s</span></a></div>";
+    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drug lookup</span></a><a href="#fv" data-f="people">' + I.people + '<span>FV Workflow &amp; <span class="nw">1-9’s</span></span></a><a href="#ride" data-f="road">' + I.ride + '<span>E-scooters &amp; <span class="nw">e-bikes</span></span></a></div>';
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; }).slice(0, 4);
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
@@ -65,7 +66,7 @@
     function pn(x, l) { return x && x.c === e.c ? '<a href="#' + x.id + '"><small>' + l + "</small>" + H(x.t) + "</a>" : "<span></span>"; }
     return '<p class="crumb"><a href="#' + C[e.c].id + '">' + badge(FAM[e.c]) + H(C[e.c].t) + "</a>" + (e.g ? "<br>" + H(e.g) : "") + '</p><h1 class="et">' + H(e.t) + "</h1>" + (e.r ? '<p class="er">' + H(e.r) + "</p>" : "") +
       '<div class="acts"><button class="btn" data-do="save" aria-pressed="' + on + '">' + I.save + (on ? "Saved" : "Save") + '</button><button class="btn" data-do="copy">' + I.copy + 'Copy</button><button class="btn" data-do="flag">' + I.flag + "Report</button></div>" +
-      (e.o ? card(e) : "") + '<div class="doc" id="doc">' + body + '</div><div class="pn2">' + pn(a, "Previous") + pn(b, "Next") + "</div>";
+      (/^ss-(electric-rideable|impounding-motorcycles)/.test(e.id) ? rideRow() : "") + (e.o ? card(e) : "") + '<div class="doc" id="doc">' + body + '</div><div class="pn2">' + pn(a, "Previous") + pn(b, "Next") + "</div>";
   }
   P.saved = function () {
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; });
@@ -140,13 +141,23 @@
   };
   function again() { return '<div class="acts"><button class="btn go" data-step="0">Start again</button></div>'; }
 
+  /* E-scooters & e-bikes: one page, two tabs */
+  var RDT = "E-scooters &amp; e-bikes";
+  function rideRow() { return '<ul class="rows ic1 hit"><li><a class="row" href="#ride" data-f="road">' + badge("road", I.ride) + "<b>" + RDT + "</b><small>What it is, the offences and whether to seize it</small></a></li></ul>"; }
+  function rideTabs(n) { return '<div class="seg two"><a href="#ride"' + (n ? "" : ' aria-current="page"') + '>Workflow</a><a href="#rideguide"' + (n ? ' aria-current="page"' : "") + ">Quick guide</a></div>"; }
+  P.ride = function () { return head(RDT, "Answer the questions to see what the device is, the offences and whether to seize it.", I.ride) + rideTabs(0) + RIDE.page(H, I, title, covered); };
+  P.rideguide = function () { return head(RDT, "The rules on one page.", I.ride) + rideTabs(1) + RIDE.guide(H, I, title, covered); };
+  function rideStep(k) { view.innerHTML = P.ride(); finish("ride"); enter(k); var a = $(".ask"), n = view.querySelectorAll(".path li").length; window.scrollTo(0, a && n > 1 ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
+
   /* FV Workflow & 1-9's: one page, two tabs */
   var FVT = "FV Workflow &amp; 1-9’s";
   function fvTabs(n) { return '<div class="seg two"><a href="#fv"' + (n ? "" : ' aria-current="page"') + '>FV Workflow</a><a href="#fv19"' + (n ? ' aria-current="page"' : "") + ">1-9’s</a></div>"; }
   P.fv19 = function () { return head(FVT, "Tick what applies and add details if you have them. Your answers clear when the app closes, so copy the text first.", I.people) + fvTabs(1) + F19.page(H, I); };
   function grow(a) { a.style.height = "auto"; a.style.height = a.scrollHeight + 2 + "px"; }
   function f19Step(k) { var y = window.scrollY; view.innerHTML = P.fv19(); finish("fv19"); enter(k); if (!k) { window.scrollTo(0, y); return; } var a = $(".path + .ask"); window.scrollTo(0, a ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
-  P.fv = function () { return head(FVT, "Answer the questions to see which report to submit and what to do next.", I.people) + fvTabs(0) + FV.page(H, I, function (i) { return BY[i].t; }, function (r) { if (!(r in seen)) { var x = Search.run(r).list[0], e = x && E[x.i], m = /^\S*?\.(\d+[A-Z]*)\S*(?:, \S+)* (.+)$/.exec(r); seen[r] = !!(e && m && new RegExp("\\b" + m[1] + "\\b[^.;]{0,25}\\b" + m[2] + "\\b").test((e.r || "") + " . " + e.h.replace(/<[^>]+>/g, ""))); } return seen[r]; }); };
+  P.fv = function () { return head(FVT, "Answer the questions to see which report to submit and what to do next.", I.people) + fvTabs(0) + FV.page(H, I, title, covered); };
+  function title(i) { return BY[i].t; }
+  function covered(r) { if (!(r in seen)) { var x = Search.run(r).list[0], e = x && E[x.i], m = /^\S*?\.(\d+[A-Z]*)\S*(?:, \S+)* (.+)$/.exec(r); seen[r] = !!(e && m && new RegExp("\\b" + m[1] + "\\b[^.;]{0,25}\\b" + m[2] + "\\b").test((e.r || "") + " . " + e.h.replace(/<[^>]+>/g, ""))); } return seen[r]; }
   var seen = {};
   function fvStep(k) { view.innerHTML = P.fv(); finish("fv"); enter(k); var a = $(".ask"), n = view.querySelectorAll(".path li").length; window.scrollTo(0, a && n > 2 ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
 
@@ -213,6 +224,7 @@
     if (d.length && d.length < 5) h += '<div data-f="drug"><h2 class="sec">Drugs</h2><ul class="rows">' + d.map(function (x) { return drugRow(x, d.length === 1); }).join("") + "</ul></div>";
     if (/licen|mdl|natd|authority to drive|disqual|suspend|demerit/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#drive" data-f="road">' + badge("road") + '<b>No Authority to Drive</b><small>Answer questions to reach the outcome</small></a></li></ul>';
     if (/family violence|domestic|\b(fv|fdv|dv|fvir|fvro)\b|police order|cad write/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv" data-f="people">' + badge("people") + '<b>' + FVT + '</b><small>Answer questions to see which report to submit</small></a></li></ul>';
+    if (/scooter|e ?-?bikes?\b|e ?-?ride|rideable|\berds?\b|skateboard|unicycle|hoverboard|dirt ?bike|moped|pedalec|electric (bi|mo)|segway/.test(w)) h += rideRow();
     if (/\b1(?: ?(?:-|–|to) ?| )9|coerci|risk identif|fv information/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv19" data-f="people">' + badge("people") + '<b>1-9’s</b><small>Answer the questions and copy the text</small></a></li></ul>';
     if (/^(caution|rights?|read .*rights)/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#rights" data-f="power">' + badge("power", I.say) + '<b>Rights and requirements</b><small>Large text to read from</small></a></li></ul>';
     if (l.length) h += '<h2 class="sec">' + (r.loose ? "No entry has every word. Closest matches" : l.length + (l.length === 1 ? " entry" : " entries")) + '</h2><ul class="rows">' + l.slice(0, 60).map(function (x) { var e = E[x.i]; return row(e, '<span class="ch" data-f="' + FAM[e.c] + '">' + H(C[e.c].t) + "</span>", "<small>" + Search.mark(Search.snip(x), r.words) + "</small>" + (e.o && penShort(e) ? '<small class="pn">Penalty: ' + H(penShort(e)) + "</small>" : "")); }).join("") + "</ul>" + (l.length > 60 ? '<p class="foot">Showing the first 60. Add a word to narrow the search.</p>' : "");
@@ -254,8 +266,8 @@
   /* ---------- routing ---------- */
   function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (k !== "launch") document.documentElement.classList.remove("launch"); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
   function finish(h) {                                       /* colour of the page, emphasis, progress bar */
-    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
-    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv") view.querySelectorAll(".nx").forEach(dress); if (h === "fv19") view.querySelectorAll(".det").forEach(grow);
+    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people", ride: "road", rideguide: "road" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
+    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv" || h === "ride" || h === "rideguide") view.querySelectorAll(".nx").forEach(dress); if (h === "fv19") view.querySelectorAll(".det").forEach(grow);
     var pe = $(".card .pe"); if (pe) wrap(pe, FIG, "em.r, a, h2", function () { return "fig"; }); prog();
   }
   function show() {
@@ -293,6 +305,10 @@
     else if (b.dataset.fvback) { FV.back(b.dataset.fvback); fvStep("back"); }
     else if (b.id === "fvgo") { FV.go(); fvStep("fwd"); }
     else if (b.id === "fvnew") { FV.reset(); fvStep("back"); }
+    else if (b.dataset.rd) { RIDE.answer(b.dataset.rd); rideStep("fwd"); }
+    else if (b.dataset.rdback) { RIDE.back(b.dataset.rdback); rideStep("back"); }
+    else if (b.id === "rdgo") { RIDE.go(); rideStep("fwd"); }
+    else if (b.id === "rdnew") { RIDE.reset(); rideStep("back"); }
     else if (b.dataset.f19now) f19Step(F19.now(b.dataset.f19now) ? "fwd" : "");
     else if (b.dataset.f19at) { F19.open(+b.dataset.f19at); f19Step("back"); }
     else if (b.id === "f19go") { F19.go(); f19Step("fwd"); }
@@ -302,7 +318,7 @@
     else if (b.dataset.set) { S[b.dataset.set] = b.dataset.v; keep(); if (b.dataset.v) document.documentElement.setAttribute("data-" + b.dataset.set, b.dataset.v); else document.documentElement.removeAttribute("data-" + b.dataset.set); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }
   });
   function plain(h) { var d = document.createElement("div"); d.innerHTML = h.replace(/<li>/g, "<li>\n- ").replace(/<\/(p|tr|h4)>/g, "$&\n").replace(/<(p|ul|h4)[ >]/g, "\n$&").replace(/<\/t[dh]>/g, "$& | ").replace(/<br\/?>/g, " "); return d.textContent.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim(); }
-  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.dataset.f19) { F19.tick(t.dataset.f19, t.checked); f19Step(""); var c = $('[data-f19="' + t.dataset.f19 + '"]'); if (c) c.focus({ preventScroll: true }); } else if (t.dataset.fvt) $("#fvgo").textContent = FV.tick(t.dataset.fvt, t.checked); else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
+  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.dataset.f19) { F19.tick(t.dataset.f19, t.checked); f19Step(""); var c = $('[data-f19="' + t.dataset.f19 + '"]'); if (c) c.focus({ preventScroll: true }); } else if (t.dataset.fvt) $("#fvgo").textContent = FV.tick(t.dataset.fvt, t.checked); else if (t.dataset.rdt) $("#rdgo").textContent = RIDE.tick(t.dataset.rdt, t.checked); else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
   document.addEventListener("input", function (ev) { var t = ev.target; if (t.dataset.f19d) { F19.detail(t.dataset.f19d, t.value); grow(t); } else if (t.id === "f19out") { if (F19.edit(t.value)) $("#f19build").hidden = false; grow(t); } else if (t.id === "fw") { F.w = t.value; $("#ol").innerHTML = offs(); } else if (t.id === "dw") { dw = t.value; $("#dl").innerHTML = drugList(); } else if (t === q) { clearTimeout(find.t); find.t = setTimeout(function () { find(q.value); }, 90); } });
   $("#find").addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(find.t); find(q.value); q.blur(); });
   window.addEventListener("hashchange", show);

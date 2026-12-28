@@ -25,6 +25,7 @@ Nothing searched, ticked or saved leaves the phone. Saved and recent entries, te
 - `js/search.js`: search, Act abbreviations and the slang list (`SAME`).
 - `js/app.js`: screens and tools.
 - `js/fv.js`: FV Workflow rules, next steps and the 1-9's. `node tools/fvcheck.js path/to/fv/index.html` compares every outcome, and 20,000 random sets of 1-9's answers, with the FV Pathway app.
+- `js/ride.js`: E-scooters & e-bikes, the workflow and the quick guide. `node tools/ridecheck.js` walks every path and checks the amounts, links and seizure rules. When the Regulations change, update the amounts in both files.
 - `sw.js`: offline copy.
 - `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`.
 

@@ -48,6 +48,24 @@ with sync_playwright() as p:
             top=pg.evaluate("scrollY"); pg.click('#fvnew')
         for x in ('other','imm','no'): pg.click(f'[data-fv={x}]')
         pg.click('[data-fvback=cat]'); back=pg.inner_text('.ask'); print('fv',vw,got,'too wide',wide,'blank links',dead,'back to:',back.replace(chr(10),' '),'stored:',pg.evaluate("localStorage.getItem('28w')"),'errors',er); cx.close()
+    # E-scooters & e-bikes: walk each kind of device at the smallest and usual sizes; nothing too wide, links open, answers can be changed, nothing is stored
+    rides=[['board','t:','ad','foot','t:helmet,speed,phone,ad,crash'],['board','t:v,w','two','u16','path','none','t:reck,stop'],['board','t:v','oth','ad','road','car','t:'],['bike','t:','16','road','t:ad,bbell'],['bike','t:o250','ad','road','lost','t:care'],['dirt','u16','park','t:ad,reck,crash'],['kids','t:','u16','r80','t:line,lights'],['kids','t:v10','t:','u16','r70','t:pax']]
+    for vw,sz in ((320,'xl'),(390,None)):
+        cx=b.new_context(viewport={'width':vw,'height':760},service_workers='block'); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools')
+        if sz: pg.evaluate("document.documentElement.setAttribute('data-size','xl')")
+        w=lambda: pg.evaluate("document.documentElement.scrollWidth>innerWidth"); wide=0; got=[]; pg.click('.tools a:nth-child(6)'); links=set()
+        for r in rides:
+            for x in r:
+                if x.startswith('t:'):
+                    for k in filter(None,x[2:].split(',')): pg.click(f'label:has([data-rdt="{k}"])')
+                    pg.click('#rdgo')
+                else: pg.click(f'[data-rd="{x}"]')
+                wide+=w()
+            got.append(pg.inner_text('.out b')+': '+pg.inner_text('b.yn')); links|=set(pg.evaluate("[...document.querySelectorAll('.lk a')].map(a=>a.getAttribute('href')+(a.textContent.trim()?'':' BLANK'))")); pg.click('#rdnew')
+        for x in ('board',): pg.click(f'[data-rd="{x}"]')
+        pg.click('label:has([data-rdt="v"])'); pg.click('#rdgo'); pg.click('[data-rdback=lim]'); kept=pg.is_checked('[data-rdt="v"]'); pg.click('.seg.two a >> nth=1'); pg.wait_for_selector('.fl'); wide+=w()
+        for l in links: pg.evaluate("x=>{location.hash=x}",l); pg.wait_for_timeout(40); er+=[l] if pg.locator('h1').count()!=1 or 'home' in pg.evaluate("document.body.className") else []
+        print('ride',vw,got,'too wide',wide,'links',len(links),'ticks kept on change',kept,'stored:','ride' in str(pg.evaluate("localStorage.getItem('28w')")),'errors',er); cx.close()
     # 1-9's: answer all five, type details, edit, rebuild, change an answer, copy, clear; nothing too wide, nothing stored
     for vw,sz in ((320,'xl'),(390,None)):
         cx=b.new_context(viewport={'width':vw,'height':760},service_workers='block',permissions=['clipboard-read','clipboard-write']); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); pg.goto('http://127.0.0.1:8123/#home'); pg.wait_for_selector('.tools')
