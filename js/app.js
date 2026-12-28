@@ -1,7 +1,7 @@
-/* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js, e-scooters and e-bikes in js/ride.js. */
+/* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js, e-scooters and e-bikes in js/ride.js, drink and drug driving in js/drink.js, young offenders in js/young.js, CIR & ODIR in js/divert.js. The last three share js/flow.js. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-28b";
+  var BUILD = "2026-12-29a";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -15,6 +15,8 @@
     save: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>', copy: '<svg viewBox="0 0 24 24"><path d="M9 8h11v12H9zM5 16H4V4h11v1"/></svg>', flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>',
     power: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 2.7v5.6c0 4.6-3.1 7.9-7.5 9.7-4.4-1.8-7.5-5.1-7.5-9.7V5.7zM8.8 12l2.3 2.3 4.2-4.4"/></svg>',
     ride: '<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="18.8" cy="18" r="2.2"/><path d="M7.2 18h6.3c0-2.8 1.9-4.9 4.6-5.2M12.6 5h3.6l2.2 10.8"/></svg>',
+    drink: '<svg viewBox="0 0 24 24"><path d="M7 3h10l-.9 7.2a4.13 4.13 0 01-8.2 0zM7.6 8h8.8M12 14v6.5M8 20.5h8"/></svg>',
+    young: '<svg viewBox="0 0 24 24"><circle cx="8" cy="6" r="2.8"/><path d="M3 20v-4.5a5 5 0 018.3-3.7"/><circle cx="16.5" cy="11.5" r="2.3"/><path d="M12.3 20v-1.2a4.2 4.2 0 018.4 0V20"/></svg>',
     people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c0-3.4 2.6-5.6 6-5.6s6 2.2 6 5.6M16 5.2a3.2 3.2 0 010 5.9M17.6 14.4c2.1.7 3.4 2.5 3.4 5.1"/></svg>',
     fine: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg>', cuffs: '<svg viewBox="0 0 24 24"><path d="M8 13V6.4a1.5 1.5 0 013 0V11 4.5a1.5 1.5 0 013 0V11 6a1.5 1.5 0 013 0v8.6c0 3.7-2.2 6.1-5.6 6.1-2.7 0-4.1-1.2-5.3-3.4l-2.2-4c-.8-1.6 1.3-2.7 2.3-1.3L8 14.2"/></svg>',
     note: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>', speak: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8.5L7 20v-4H4zM8 9h8M8 12.3h5"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
@@ -39,7 +41,7 @@
   /* ---------- pages ---------- */
   var P = {};
   P.home = function () {
-    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drug lookup</span></a><a href="#fv" data-f="people">' + I.people + '<span>FV Workflow &amp; <span class="nw">1-9’s</span></span></a><a href="#ride" data-f="road">' + I.ride + '<span>E-scooters &amp; <span class="nw">e-bikes</span></span></a></div>';
+    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drugs, CIR &amp; ODIR</span></a><a href="#fv" data-f="people">' + I.people + '<span>FV Workflow &amp; <span class="nw">1-9’s</span></span></a><a href="#ride" data-f="road">' + I.ride + '<span>E-scooters &amp; <span class="nw">e-bikes</span></span></a><a href="#drink" data-f="road">' + I.drink + '<span>Drink &amp; drug driving</span></a><a href="#young" data-f="people">' + I.young + '<span>Young offenders</span></a></div>';
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; }).slice(0, 4);
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
@@ -66,7 +68,7 @@
     function pn(x, l) { return x && x.c === e.c ? '<a href="#' + x.id + '"><small>' + l + "</small>" + H(x.t) + "</a>" : "<span></span>"; }
     return '<p class="crumb"><a href="#' + C[e.c].id + '">' + badge(FAM[e.c]) + H(C[e.c].t) + "</a>" + (e.g ? "<br>" + H(e.g) : "") + '</p><h1 class="et">' + H(e.t) + "</h1>" + (e.r ? '<p class="er">' + H(e.r) + "</p>" : "") +
       '<div class="acts"><button class="btn" data-do="save" aria-pressed="' + on + '">' + I.save + (on ? "Saved" : "Save") + '</button><button class="btn" data-do="copy">' + I.copy + 'Copy</button><button class="btn" data-do="flag">' + I.flag + "Report</button></div>" +
-      (/^ss-(electric-rideable|impounding-motorcycles)/.test(e.id) ? rideRow() : "") + (e.o ? card(e) : "") + '<div class="doc" id="doc">' + body + '</div><div class="pn2">' + pn(a, "Previous") + pn(b, "Next") + "</div>";
+      (/^ss-(electric-rideable|impounding-motorcycles)/.test(e.id) ? rideRow() : toolFor(e)) + (e.o ? card(e) : "") + '<div class="doc" id="doc">' + body + '</div><div class="pn2">' + pn(a, "Previous") + pn(b, "Next") + "</div>";
   }
   P.saved = function () {
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; });
@@ -149,6 +151,23 @@
   P.rideguide = function () { return head(RDT, "The rules on one page.", I.ride) + rideTabs(1) + RIDE.guide(H, I, title, covered); };
   function rideStep(k) { view.innerHTML = P.ride(); finish("ride"); enter(k); var a = $(".ask"), n = view.querySelectorAll(".path li").length; window.scrollTo(0, a && n > 1 ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
 
+  /* Drink & drug driving, Young offenders, CIR & ODIR: questions on js/flow.js */
+  var FL = { drink: DRINK, young: YOUNG, cir: DIVERT }, ysw = "";
+  function two(n, a, b) { return '<div class="seg two">' + [a, b].map(function (x, k) { return '<a href="#' + x[0] + '"' + (k === n ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</div>"; }
+  var TB = { drink: [["drink", "Workflow"], ["drinkguide", "Quick guide"]], young: [["young", "Workflow"], ["youngsch", "Scheduled offences"]], drugs: [["drugs", "Drug lookup"], ["cir", "CIR &amp; ODIR"]] };
+  function tabs2(k, n) { return two(n, TB[k][0], TB[k][1]); }
+  var DDT = "Drink &amp; drug driving";
+  P.drink = function () { return head(DDT, "Answer the questions to see the offence, the penalty and what to do next.", I.drink) + tabs2("drink", 0) + DRINK.page(H, I, title, covered); };
+  P.drinkguide = function () { return head(DDT, "The rules on one page.", I.drink) + tabs2("drink", 1) + DRINK.guide(H, I, title, covered); };
+  P.young = function () { return head("Young offenders", "Answer the questions to see which options are open before court.", I.young) + tabs2("young", 0) + YOUNG.page(H, I, title, covered); };
+  P.youngsch = function () { return head("Young offenders", "Schedule 1 and 2 offences under the Young Offenders Act.", I.young) + tabs2("young", 1) + YOUNG.lists(H, I, title, covered, ysw); };
+  P.cir = function () { return head("CIR &amp; ODIR", "Answer the questions to see if they can have a drug diversion notice.", I.drug) + tabs2("drugs", 1) + DIVERT.page(H, I, title, covered); };
+  function flStep(k) { view.innerHTML = P[cur](); finish(cur); enter(k); var a = $(".ask"), n = view.querySelectorAll(".path li").length; window.scrollTo(0, a && n > 1 ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
+  function hit(id, f, i, t, s) { return '<ul class="rows ic1 hit"><li><a class="row" href="#' + id + '" data-f="' + f + '">' + badge(f, I[i]) + "<b>" + t + "</b><small>" + s + "</small></a></li></ul>"; }
+  var HIT = { drink: ["drink", "road", "drink", DDT, "The offence, the penalty and what to do next"], young: ["young", "people", "young", "Young offenders", "Which options are open before court"], cir: ["cir", "drug", "drug", "CIR &amp; ODIR", "Check if they can have one"] };
+  function hits(k) { return hit.apply(null, HIT[k]); }
+  function toolFor(e) { return /alcohol|drink|drug/i.test(e.g || "") && C[e.c].id === "ch-road-policing" || /^ss-(disqualification-by-a-police|excess-0)/.test(e.id) ? hits("drink") : /^ss-(diversionary|jjt|juveniles-bail|immature|child-interview)/.test(e.id) ? hits("young") : /^ss-(cannabis-intervention|other-drug-intervention|eligible-|procedure(-2)?$)/.test(e.id) ? hits("cir") : ""; }
+
   /* FV Workflow & 1-9's: one page, two tabs */
   var FVT = "FV Workflow &amp; 1-9’s";
   function fvTabs(n) { return '<div class="seg two"><a href="#fv"' + (n ? "" : ' aria-current="page"') + '>FV Workflow</a><a href="#fv19"' + (n ? ' aria-current="page"' : "") + ">1-9’s</a></div>"; }
@@ -180,7 +199,7 @@
     function has(d, k) { return (" " + Search.norm(d.n).replace(/[(),]/g, " ") + " " + (d.a || "") + " ").indexOf(k) > -1; }
     var full = G.drugs.filter(function (d) { return has(d, " " + w + " "); }); return full.length ? full : G.drugs.filter(function (d) { return has(d, " " + w); });
   }
-  P.drugs = function () { return head("Drug lookup", "Schedules from the Poisons Standard, October 2026.", I.drug) + '<div class="flt"><input id="dw" type="search" placeholder="Drug, brand or street name" aria-label="Drug, brand or street name" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + H(dw).replace(/"/g, "&quot;") + '"></div><div id="dl">' + drugList() + "</div>"; };
+  P.drugs = function () { return head("Drug lookup", "Schedules from the Poisons Standard, December 2026.", I.drug) + tabs2("drugs", 0) + '<div class="flt"><input id="dw" type="search" placeholder="Drug, brand or street name" aria-label="Drug, brand or street name" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + H(dw).replace(/"/g, "&quot;") + '"></div><div id="dl">' + drugList() + "</div>"; };
   function drugList() { var l = drugHits(dw); return l.length ? '<ul class="rows">' + l.map(function (d) { return drugRow(d, l.length === 1); }).join("") + "</ul>" : '<p class="empty">Not in the guide’s list. ' + A("ss-poison-schedules", "Poison Schedules") + " explains how a substance is classified.</p>"; }
 
   /* about */
@@ -225,6 +244,9 @@
     if (/licen|mdl|natd|authority to drive|disqual|suspend|demerit/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#drive" data-f="road">' + badge("road") + '<b>No Authority to Drive</b><small>Answer questions to reach the outcome</small></a></li></ul>';
     if (/family violence|domestic|\b(fv|fdv|dv|fvir|fvro)\b|police order|cad write/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv" data-f="people">' + badge("people") + '<b>' + FVT + '</b><small>Answer questions to see which report to submit</small></a></li></ul>';
     if (/scooter|e ?-?bikes?\b|e ?-?ride|rideable|\berds?\b|skateboard|unicycle|hoverboard|dirt ?bike|moped|pedalec|electric (bi|mo)|segway/.test(w)) h += rideRow();
+    if (/drink|drunk|\bdui\b|\bbac\b|breath|\brbt\b|oral fluid|drug driv|0\.0\d|disqualification notice|\bdn\b/.test(w)) h += hits("drink");
+    if (/young|juvenile|\bkids?\b|child offend|caution|\bjjt\b|juvenile justice|schedule [12]\b|scheduled? off|diversion/.test(w)) h += hits("young");
+    if (/\bcirs?\b|\bodirs?\b|intervention|diversion|cannabis/.test(w)) h += hits("cir");
     if (/\b1(?: ?(?:-|–|to) ?| )9|coerci|risk identif|fv information/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv19" data-f="people">' + badge("people") + '<b>1-9’s</b><small>Answer the questions and copy the text</small></a></li></ul>';
     if (/^(caution|rights?|read .*rights)/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#rights" data-f="power">' + badge("power", I.say) + '<b>Rights and requirements</b><small>Large text to read from</small></a></li></ul>';
     if (l.length) h += '<h2 class="sec">' + (r.loose ? "No entry has every word. Closest matches" : l.length + (l.length === 1 ? " entry" : " entries")) + '</h2><ul class="rows">' + l.slice(0, 60).map(function (x) { var e = E[x.i]; return row(e, '<span class="ch" data-f="' + FAM[e.c] + '">' + H(C[e.c].t) + "</span>", "<small>" + Search.mark(Search.snip(x), r.words) + "</small>" + (e.o && penShort(e) ? '<small class="pn">Penalty: ' + H(penShort(e)) + "</small>" : "")); }).join("") + "</ul>" + (l.length > 60 ? '<p class="foot">Showing the first 60. Add a word to narrow the search.</p>' : "");
@@ -266,9 +288,9 @@
   /* ---------- routing ---------- */
   function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (k !== "launch") document.documentElement.classList.remove("launch"); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
   function finish(h) {                                       /* colour of the page, emphasis, progress bar */
-    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people", ride: "road", rideguide: "road" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
-    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv" || h === "ride" || h === "rideguide") view.querySelectorAll(".nx").forEach(dress); if (h === "fv19") view.querySelectorAll(".det").forEach(grow);
-    var pe = $(".card .pe"); if (pe) wrap(pe, FIG, "em.r, a, h2", function () { return "fig"; }); prog();
+    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people", ride: "road", rideguide: "road", drink: "road", drinkguide: "road", young: "people", youngsch: "people", cir: "drug" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
+    view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv" || h === "ride" || h === "rideguide" || FL[h] || h === "drinkguide") view.querySelectorAll(".nx").forEach(dress); if (h === "fv19") view.querySelectorAll(".det").forEach(grow);
+    var pe = $(".card .pe"); if (pe) wrap(pe, FIG, "em.r, a, h2, .fl", function () { return "fig"; }); prog();
   }
   function show() {
     var h = decodeURIComponent(location.hash.slice(1)) || "home", back = !fwd, i, out, from = cur; fwd = false;
@@ -309,6 +331,10 @@
     else if (b.dataset.rdback) { RIDE.back(b.dataset.rdback); rideStep("back"); }
     else if (b.id === "rdgo") { RIDE.go(); rideStep("fwd"); }
     else if (b.id === "rdnew") { RIDE.reset(); rideStep("back"); }
+    else if (b.dataset.fl) { FL[cur].answer(b.dataset.fl); flStep("fwd"); }
+    else if (b.dataset.flback) { FL[cur].back(b.dataset.flback); flStep("back"); }
+    else if (b.id === "flgo") { FL[cur].go(); flStep("fwd"); }
+    else if (b.id === "flnew") { FL[cur].reset(); flStep("back"); }
     else if (b.dataset.f19now) f19Step(F19.now(b.dataset.f19now) ? "fwd" : "");
     else if (b.dataset.f19at) { F19.open(+b.dataset.f19at); f19Step("back"); }
     else if (b.id === "f19go") { F19.go(); f19Step("fwd"); }
@@ -318,8 +344,9 @@
     else if (b.dataset.set) { S[b.dataset.set] = b.dataset.v; keep(); if (b.dataset.v) document.documentElement.setAttribute("data-" + b.dataset.set, b.dataset.v); else document.documentElement.removeAttribute("data-" + b.dataset.set); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }
   });
   function plain(h) { var d = document.createElement("div"); d.innerHTML = h.replace(/<li>/g, "<li>\n- ").replace(/<\/(p|tr|h4)>/g, "$&\n").replace(/<(p|ul|h4)[ >]/g, "\n$&").replace(/<\/t[dh]>/g, "$& | ").replace(/<br\/?>/g, " "); return d.textContent.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim(); }
-  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.dataset.f19) { F19.tick(t.dataset.f19, t.checked); f19Step(""); var c = $('[data-f19="' + t.dataset.f19 + '"]'); if (c) c.focus({ preventScroll: true }); } else if (t.dataset.fvt) $("#fvgo").textContent = FV.tick(t.dataset.fvt, t.checked); else if (t.dataset.rdt) $("#rdgo").textContent = RIDE.tick(t.dataset.rdt, t.checked); else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
-  document.addEventListener("input", function (ev) { var t = ev.target; if (t.dataset.f19d) { F19.detail(t.dataset.f19d, t.value); grow(t); } else if (t.id === "f19out") { if (F19.edit(t.value)) $("#f19build").hidden = false; grow(t); } else if (t.id === "fw") { F.w = t.value; $("#ol").innerHTML = offs(); } else if (t.id === "dw") { dw = t.value; $("#dl").innerHTML = drugList(); } else if (t === q) { clearTimeout(find.t); find.t = setTimeout(function () { find(q.value); }, 90); } });
+  document.addEventListener("change", function (ev) { var t = ev.target; if (t.dataset.t) { ticks[t.dataset.t] = t.checked; prog(); } else if (t.dataset.f19) { F19.tick(t.dataset.f19, t.checked); f19Step(""); var c = $('[data-f19="' + t.dataset.f19 + '"]'); if (c) c.focus({ preventScroll: true }); } else if (t.dataset.fvt) $("#fvgo").textContent = FV.tick(t.dataset.fvt, t.checked); else if (t.dataset.rdt) $("#rdgo").textContent = RIDE.tick(t.dataset.rdt, t.checked); else if (t.dataset.flt) $("#flgo").textContent = FL[cur].tick(t.dataset.flt, t.checked); else if (t.id === "fc") { F.c = t.value; $("#ol").innerHTML = offs(); } });
+  document.addEventListener("input", function (ev) { var t = ev.target; if (t.dataset.f19d) { F19.detail(t.dataset.f19d, t.value); grow(t); } else if (t.id === "f19out") { if (F19.edit(t.value)) $("#f19build").hidden = false; grow(t); } else if (t.id === "fw") { F.w = t.value; $("#ol").innerHTML = offs(); } else if (t.id === "flr") FL[cur].typed(t.value); else if (t.id === "flw") $("#fll").innerHTML = FL[cur].filter(t.value, H); else if (t.id === "ysw") { ysw = t.value; $("#ysl").innerHTML = YOUNG.filter2(ysw, H); } else if (t.id === "dw") { dw = t.value; $("#dl").innerHTML = drugList(); } else if (t === q) { clearTimeout(find.t); find.t = setTimeout(function () { find(q.value); }, 90); } });
+  view.addEventListener("submit", function (ev) { ev.preventDefault(); if (ev.target.id === "flform") { var ok = FL[cur].read($("#flr").value); flStep(ok ? "fwd" : ""); if (!ok) $("#flr").focus(); } });
   $("#find").addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(find.t); find(q.value); q.blur(); });
   window.addEventListener("hashchange", show);
   ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (ev) { ev.preventDefault(); }, { passive: false }); });   /* no pinch to zoom; About has text sizes */
