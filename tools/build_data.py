@@ -6,7 +6,7 @@ from cards import analyse, status, T
 raw=json.load(open('build/raw.json')); E=raw['entries']; CH=raw['chapters']
 
 # ---------- headings in sentence case ----------
-KEEP={'CIA','MDA','GBH','ID','FV','FVRO','VRO','IR','FVIR','CAD','SFVO','JJT','PU','MDL','WA','DUI','BAC','ERD','EPA','CIIPA','1A','3D','BAC.','V12.0','V13.0','V14.0','V15.0','V16.0','V16.1','V17.0','68E'}
+KEEP={'RBO','CIA','MDA','GBH','ID','FV','FVRO','VRO','IR','FVIR','CAD','SFVO','JJT','PU','MDL','WA','DUI','BAC','ERD','EPA','CIIPA','1A','3D','BAC.','V12.0','V13.0','V14.0','V15.0','V16.0','V16.1','V17.0','68E'}
 ACTS=['Misuse of Drugs Act','Restraining Orders Act','High Risk Serious Offenders Act','Sentence Administration Act','Sentencing Act','Community Protection (Offender Reporting) Act','Firearms Act','Bail Act','Government Railways Act','Road Traffic Act','Liquor Control Act','Medicines and Poisons Act','Weapons Act','Mental Health Act','Graffiti Vandalism Act','Protective Custody Act','Criminal Code','Road Traffic Code']
 FIX={'TRESSPASS':'TRESPASS','BEHAVIOR':'BEHAVIOUR','REQUEST IDENTIFY PARTICULARS':'REQUEST IDENTIFYING PARTICULARS'}
 def nice(t):
@@ -26,6 +26,7 @@ def nice(t):
     return s
 
 byid={e['id']:e for e in E}
+OLD=json.load(open('tools/order.json'))   # entry and chapter order on 24/12/2026: the hand-set lists below use these numbers, so new entries never shift them
 # ---------- offence cards ----------
 LN=lambda i,l:f'<a href="#{i}">{l}</a>'
 SEVEN=LN('ss-power-of-arrest','seven conditions')
@@ -34,7 +35,7 @@ DEFAULT={'serious':'<b>Serious offence.</b> Arrest under <em class="r">s.128(2) 
  'none':f'<b>Not a serious offence.</b> <em class="r">s.128(3) CIA</em> applies: one of the {SEVEN} must be met.',
  'dep':'<b>Depends on the principal offence.</b> It is a serious offence if its own penalty is 5 years or more (<em class="r">s.128(1)(a) CIA</em>).'}
 FVN=' Certain family violence offences are serious offences whatever the penalty (<em class="r">s.128(1)(c) CIA</em>).'
-N=lambda i:E[i]['id']
+N=lambda i:OLD['entries'][i]; CN={i:c for i,c in enumerate(OLD['chapters'])}
 SET={}   # id -> status after reading each penalty by hand
 for i in (137,138,173,177,179,264,266,405,410,132): SET[N(i)]='serious'
 SET[N(221)]='some'
@@ -51,10 +52,10 @@ RTA={ 624:'The offender may be arrested where <em class="r">s.49(3)(a), (b), (ca
  693:'An infringement cannot be issued and there is no power to seize or arrest.',
  644:'There are no powers of arrest for failing to provide a preliminary breath test. The driver can be required to accompany police to provide a sample of breath (<em class="r">s.66(2) RTA</em>).'}
 ARREST={N(i):t for i,t in RTA.items()}
-LIST={97:'<b>Serious offence.</b> Listed in <em class="r">s.128(1)(d) CIA</em>. Arrest under <em class="r">s.128(2) CIA</em>.',
+LIST={N(k):v for k,v in {97:'<b>Serious offence.</b> Listed in <em class="r">s.128(1)(d) CIA</em>. Arrest under <em class="r">s.128(2) CIA</em>.',
  526:'<b>Serious offence.</b> Listed in <em class="r">s.128(1)(b) CIA</em>. Arrest under <em class="r">s.128(2) CIA</em>.',
- 531:'<b>Serious offence.</b> Breach of a police order is listed in <em class="r">s.128(1)(b) CIA</em>. Arrest under <em class="r">s.128(2) CIA</em>.'}
-FV=(127,158,198)
+ 531:'<b>Serious offence.</b> Breach of a police order is listed in <em class="r">s.128(1)(b) CIA</em>. Arrest under <em class="r">s.128(2) CIA</em>.'}.items()}
+FV=[N(i) for i in (127,158,198)]
 
 def rows(eid):
     s=BeautifulSoup(byid[eid]['html'],'lxml')
@@ -74,18 +75,18 @@ INF[N(697)]=['24 PU ($1,200), or 30 PU ($1,500) for a heavy vehicle (r.23 RT (Ad
 LINKS={N(i):[N(659)] for i in (649,650)}; LINKS[N(651)]=[N(658),N(659)]; LINKS[N(652)]=[N(657)]; LINKS[N(653)]=[N(657)]
 for i in (676,677,678,679,680): LINKS[N(i)]=[N(682)]
 # offences the guide sets out without a "Penalty" label
-EXTRA={690:dict(inf=['6 PU ($300) (r.23 RT (Admin) Regs) and 3 demerit points (r.65 RT (AtD) Regs).'],st='none'),
+EXTRA={N(k):v for k,v in {690:dict(inf=['6 PU ($300) (r.23 RT (Admin) Regs) and 3 demerit points (r.65 RT (AtD) Regs).'],st='none'),
        531:dict(pen='<p>$10,000 or 2 years, or both (<em class="r">s.61(2a) ROA</em>).</p>',st='serious'),
-       708:dict(inf=['See the table below.'],st='none')}
-assert 'Penalty (breach of police order' in E[531]['text'] and '$10,000 or 2 years, or both' in E[531]['text']
+       708:dict(inf=['See the table below.'],st='none')}.items()}
+assert 'Penalty (breach of police order' in byid[N(531)]['text'] and '$10,000 or 2 years, or both' in byid[N(531)]['text']
 
 out=[]; review=[]
 for i,e in enumerate(E):
     o=dict(id=e['id'],c=e['c'],t=nice(e['title']),r=e['ref'],h=e['html'])
     g=nice(e['grp'] or e['bar']) if (e['grp'] or e['bar']) else ''
     if g and g!=o['t']: o['g']=g
-    a=analyse(e); x=EXTRA.get(i)
-    if (a or x) and e['c']!=23:
+    a=analyse(e); x=EXTRA.get(e['id'])
+    if (a or x) and CH[e['c']]['id']!='ch-road-closures':
         st=SET.get(e['id']) or (x and x['st']) or status(a['core'])
         k=dict(s=st)
         if a:
@@ -93,8 +94,8 @@ for i,e in enumerate(E):
             if a['simple']: k['b']=a['body']
         elif x.get('pen'): k['p']=x['pen']
         if e['id'] in ARREST: k['a']=ARREST[e['id']]; k['s']='own'
-        elif i in LIST: k['a']=LIST[i]; k['s']='serious'
-        else: k['a']=DEFAULT[st]+(FVN if i in FV else '')
+        elif e['id'] in LIST: k['a']=LIST[e['id']]; k['s']='serious'
+        else: k['a']=DEFAULT[st]+(FVN if e['id'] in FV else '')
         inf=INF.get(e['id']) or (x and x.get('inf'))
         if inf: k['i']=inf
         elif a and re.search(r'infringement|modified penalt',a['coretext'],re.I) and 'Refer to' not in a['coretext']: k['inP']=1
@@ -132,9 +133,12 @@ for r in BeautifulSoup(byid['ss-schedules-of-selected-substances']['html'],'lxml
     drugs.append(d)
 print('drugs',len(drugs),'unused aliases',set(AL)-used)
 # ---------- sources (from the V17 build notes) ----------
-SRC={0:'Criminal Investigation Act 2006; Government Railways Act 1904 (09-i0-00, as at 1 Oct 2024)',7:'Criminal Code (19-aq0-01)',8:'Graffiti Vandalism Act 2016 (00-d0-02)',9:'Environmental Protection Act 1986 (09-y0-00)',10:'Misuse of Drugs Act 1981 (08-i0-00, as at 13 May 2026); Misuse of Drugs Regulations 1982 (04-d0-00, as at 29 Oct 2026); Medicines and Poisons Act 2014 (00-l0-00, as at 26 Sep 2025); Medicines and Poisons Regulations 2016 (00-v0-00, as at 29 Oct 2026); Poisons Standard October 2026',11:'Liquor Control Act 1988 (08-z0-00, as at 28 Oct 2026); Liquor Control Regulations 1989 (14-au0-01, as at 1 Jul 2026)',12:'Protective Custody Act 2000 (01-g0-00)',13:'Tobacco and Other Products Control Act 2006 (03-a0-01); Regulations (03-s0-00)',14:'Animal Welfare Act 2002 (03-a0-00)',15:'Weapons Act 1999 (01-h0-00); Weapons Regulations 1999 (03-j0-00)',16:'Firearms Act 2024; Firearms Regulations 2024',17:'Restraining Orders Act 1997 (05-u0-01)',18:'Children and Community Services Act 2004 (05-x0-00); Young Offenders Act 1994 (07-w0-00)',19:'Bail Act 1982 (09-z0-00, as at 18 Dec 2024)',20:'Mental Health Act 2014 (02-b0-02, as at 25 Sep 2025)',21:'Road Traffic Act 1974 (14-u0-00, as at 28 Oct 2026); Road Traffic (Administration) Act 2008 (02-m0-00, as at 10 Jan 2025) and Regulations (00-ay0-00, as at 9 Jul 2026); Road Traffic (Authorisation to Drive) Act 2008 (01-o0-00, as at 28 Oct 2026) and Regulations (00-ba0-00, as at 1 Jul 2026); Road Traffic (Vehicles) Act 2012 (01-j0-00, as at 7 Oct 2024) and Regulations (01-av0-00, as at 2 Oct 2026)',22:'Road Traffic Code 2000 (05-aa0-00, as at 14 May 2026)'}
+SRC={0:'Criminal Investigation Act 2006; Government Railways Act 1904 (09-i0-00, as at 1 Oct 2024)',7:'Criminal Code (19-aq0-01)',8:'Graffiti Vandalism Act 2016 (00-d0-02)',9:'Environmental Protection Act 1986 (09-y0-00)',10:'Misuse of Drugs Act 1981 (08-i0-00, as at 13 May 2026); Misuse of Drugs Regulations 1982 (04-d0-00, as at 29 Oct 2026); Medicines and Poisons Act 2014 (00-l0-00, as at 26 Sep 2025); Medicines and Poisons Regulations 2016 (00-w0-00, as at 30 Nov 2026); Poisons Standard December 2026',11:'Liquor Control Act 1988 (08-z0-00, as at 28 Oct 2026); Liquor Control Regulations 1989 (14-av0-00, as at 11 Nov 2026)',12:'Protective Custody Act 2000 (01-g0-00)',13:'Tobacco and Other Products Control Act 2006 (03-a0-01); Regulations (03-s0-00)',14:'Animal Welfare Act 2002 (03-a0-00)',15:'Weapons Act 1999 (01-h0-00); Weapons Regulations 1999 (03-l0-00, as at 30 Nov 2026)',16:'Firearms Act 2024 (00-f0-00, as at 31 Mar 2025); Firearms Regulations 2024 (00-e0-01, as at 3 Dec 2026)',17:'Restraining Orders Act 1997 (05-u0-01)',18:'Children and Community Services Act 2004 (05-x0-00); Young Offenders Act 1994 (07-w0-00)',19:'Bail Act 1982 (09-z0-00, as at 18 Dec 2024)',20:'Mental Health Act 2014 (02-b0-02, as at 25 Sep 2025)',21:'Road Traffic Act 1974 (14-u0-00, as at 28 Oct 2026); Road Traffic (Administration) Act 2008 (02-m0-00, as at 10 Jan 2025) and Regulations (00-ay0-00, as at 9 Jul 2026); Road Traffic (Authorisation to Drive) Act 2008 (01-o0-00, as at 28 Oct 2026) and Regulations (00-bc0-00, as at 1 Dec 2026); Road Traffic (Vehicles) Act 2012 (01-j0-00, as at 7 Oct 2024) and Regulations (01-aw0-00, as at 12 Nov 2026)',22:'Road Traffic Code 2000 (05-aa0-00, as at 14 May 2026)'}
+SRC={CN[i]:v for i,v in SRC.items()}
+SRC['ch-retail-barring-orders']='Retail Barring Orders Act 2026 (00-b0-00, as at 3 Dec 2026); Retail Barring Orders Regulations 2026 (00-a0-00, as at 3 Dec 2026)'
 CT={6:'Criminal responsibility',7:'Criminal Code offences',5:'Out of control gatherings & unlawful assemblies',10:'Misuse of drug offences and powers'}
-chapters=[dict(t=CT.get(i) or nice(c['title']),id=c['id'],**({'src':SRC[i]} if i in SRC else {})) for i,c in enumerate(CH)]
+CT={CN[i]:v for i,v in CT.items()}
+chapters=[dict(t=CT.get(c['id']) or nice(c['title']),id=c['id'],**({'src':SRC[c['id']]} if c['id'] in SRC else {})) for c in CH]
 s=BeautifulSoup(open('src/guide.html',encoding='utf-8').read(),'lxml')
 # About page wording is in about.md, not here. The guide's front notes stay out of the app.
 os.makedirs('app/data',exist_ok=True)

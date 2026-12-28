@@ -4,7 +4,7 @@ Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not e
 
 ## What it does
 - Searches the whole guide by word, section (`s.68 CIA`), drug or infringement code (`703`). Common slang and misspellings work.
-- Offence cards: penalty, infringement and arrest for 244 offences.
+- Offence cards: penalty, infringement and arrest for 248 offences.
 - Rights and requirements: caution, s.28, s.30, s.31, s.70, s.72, s.137/138, breath test requirements and orders in large text.
 - No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
 - Drug lookup: 57 substances with Schedule and offence section.
@@ -27,7 +27,7 @@ Nothing searched, ticked or saved leaves the phone. Saved and recent entries, te
 - `js/fv.js`: FV Workflow rules, next steps and the 1-9's. `node tools/fvcheck.js path/to/fv/index.html` compares every outcome, and 20,000 random sets of 1-9's answers, with the FV Pathway app.
 - `js/ride.js`: E-scooters & e-bikes, the workflow and the quick guide. `node tools/ridecheck.js` walks every path and checks the amounts, links and seizure rules. When the Regulations change, update the amounts in both files.
 - `sw.js`: offline copy.
-- `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`.
+- `tools/`: scripts that turn the published guide page into `data/guide.json`. Save the page as `src/guide.html`, then run `python3 tools/extract.py`, `python3 tools/build_data.py`, `node tools/check.js` and `python3 tools/test.py`. `tools/order.json` holds the entry order the hand-set lists in `build_data.py` count by, so leave it as it is when entries are added.
 
 ## Change the About page wording
 
@@ -39,7 +39,8 @@ There is no version number to change. GitHub rebuilds the site, then phones pick
 
 ## Release an update
 1. Change the content.
-2. Change `VERSION` in `sw.js` and `BUILD` in `js/app.js`.
+2. Change `VERSION` in `sw.js` and `BUILD` in `js/app.js`. After a law check, change "law checked to" in `js/app.js` and the law versions in `tools/build_data.py`.
+   After adding a chapter, add its colour at the same position in `FAM` in `js/app.js`.
 3. Push. Phones download the new version the next time they open the app with signal, then show an **Update** button.
 
 ## Arrest line on offence cards

@@ -8,14 +8,14 @@ var Search = (function () {
     ["EPA", "Environmental Protection Act 1986"], ["FA", "Firearms Act 2024"], ["GRA", "Government Railways Act 1904"], ["GVA", "Graffiti Vandalism Act 2016"],
     ["HRSO Act", "High Risk Serious Offenders Act 2020"], ["LCA", "Liquor Control Act 1988"], ["LCR", "Liquor Control Regulations 1989"], ["MDA", "Misuse of Drugs Act 1981"],
     ["MDR", "Misuse of Drugs Regulations 1982"], ["MHA", "Mental Health Act 2014"], ["MPA", "Medicines and Poisons Act 2014"], ["MPR", "Medicines and Poisons Regulations 2016"],
-    ["PCA", "Protective Custody Act 2000"], ["ROA", "Restraining Orders Act 1997"], ["RT (Admin) Act", "Road Traffic (Administration) Act 2008"], ["RT (AtD) Act", "Road Traffic (Authorisation to Drive) Act 2008"],
+    ["PCA", "Protective Custody Act 2000"], ["RBO Act", "Retail Barring Orders Act 2026"], ["RBO Regs", "Retail Barring Orders Regulations 2026"], ["ROA", "Restraining Orders Act 1997"], ["RT (Admin) Act", "Road Traffic (Administration) Act 2008"], ["RT (AtD) Act", "Road Traffic (Authorisation to Drive) Act 2008"],
     ["RT (Vehicles) Act", "Road Traffic (Vehicles) Act 2012"], ["RTA", "Road Traffic Act 1974"], ["RTC", "Road Traffic Code 2000"], ["SA", "Sentencing Act 1995"], ["SAA", "Sentence Administration Act 2003"],
     ["TOPCA", "Tobacco and Other Products Control Act 2006"], ["WA", "Weapons Act 1999 (after a section number)"], ["YOA", "Young Offenders Act 1994"]
   ];
   /* What officers type -> what the guide says. */
   var SAME = {
     "dv": "family violence", "domestic violence": "family violence", "domestic": "family violence|domestic", "fdv": "family violence", "fv": "family violence|fv",
-    "vro": "vro|violence restraining order", "fvro": "fvro|family violence restraining order", "mro": "misconduct restraining order", "dvo": "restraining order", "po": "police order",
+    "vro": "vro|violence restraining order", "fvro": "fvro|family violence restraining order", "mro": "misconduct restraining order", "dvo": "restraining order", "po": "police order", "rbo": "rbo|retail barring", "retail barring": "retail barring", "shop ban": "retail barring", "shop barring": "retail barring",
     "natd": "no authority to drive", "no mdl": "no authority to drive", "unlicensed driver": "no authority to drive|driving while unlicensed", "mdl": "mdl|driver's licen|drivers licen", "disqualified": "disqualif", "suspended": "suspen",
     "drink driving": "dui|excess 0|breath", "drunk driving": "dui|excess 0|breath", "dui": "dui|under the influence", "rbt": "breath test", "breatho": "breath test", "0.05": "0.05|excess 05", "0.08": "0.08|excess 08",
     "drug driving": "illicit drug|drug impaired", "burnout": "hoon|reckless", "burnouts": "hoon|reckless", "hooning": "hoon", "evade": "evad|escape pursuit", "pursuit": "pursuit",

@@ -1,7 +1,7 @@
 /* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js, e-scooters and e-bikes in js/ride.js. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-28a";
+  var BUILD = "2026-12-28b";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -21,7 +21,7 @@
   };
   I.crime = I.off; I.road = I.drive;
   /* each chapter's subject: sets its colour and icon */
-  var FAM = ["power", "power", "power", "power", "power", "power", "crime", "crime", "crime", "crime", "drug", "drug", "drug", "drug", "crime", "crime", "crime", "people", "people", "power", "people", "road", "road", "road"];
+  var FAM = ["power", "power", "power", "power", "power", "power", "power", "crime", "crime", "crime", "crime", "drug", "drug", "drug", "drug", "crime", "crime", "crime", "people", "people", "power", "people", "road", "road", "road"];
   function badge(f, i) { return '<span class="bd" data-f="' + f + '">' + (i || I[f]) + "</span>"; }
 
   /* ---------- small builders ---------- */
@@ -44,7 +44,7 @@
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     h += '<h2 class="sec" data-f="power">Quick guide</h2><ul class="rows">' + E.filter(function (e) { return e.c === 0 && (!e.g || /power of arrest|CIA (non-)?serious|non-serious/i.test(e.t)); }).map(function (e) { return row(e); }).join("") + '<li><a class="row" href="#' + C[0].id + '"><b>All quick guide entries</b></a></li></ul>';
-    return h + '<p class="foot">Version ' + G.version + ', law checked to 5 November 2026. <a href="#about" id="abl">' + H(ABT.link) + "</a></p>";
+    return h + '<p class="foot">Version ' + G.version + ', law checked to 28 December 2026. <a href="#about" id="abl">' + H(ABT.link) + "</a></p>";
   };
   P.chapters = function () {
     return head("Chapters") + '<ul class="rows ic1">' + C.map(function (c, i) { return '<li><a class="row" href="#' + c.id + '" data-f="' + FAM[i] + '">' + badge(FAM[i]) + "<b>" + H(c.t) + '</b><span class="rf">' + E.filter(function (e) { return e.c === i; }).length + "</span></a></li>"; }).join("") + "</ul>";
