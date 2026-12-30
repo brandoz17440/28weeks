@@ -1,7 +1,7 @@
 /* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js, e-scooters and e-bikes in js/ride.js, drink and drug driving in js/drink.js, young offenders in js/young.js, CIR & ODIR in js/divert.js. The last three share js/flow.js. */
 "use strict";
 (function () {
-  var BUILD = "2026-12-29b";
+  var BUILD = "2026-12-30a";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
@@ -17,6 +17,7 @@
     ride: '<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="18.8" cy="18" r="2.2"/><path d="M7.2 18h6.3c0-2.8 1.9-4.9 4.6-5.2M12.6 5h3.6l2.2 10.8"/></svg>',
     drink: '<svg viewBox="0 0 24 24"><path d="M7 3h10l-.9 7.2a4.13 4.13 0 01-8.2 0zM7.6 8h8.8M12 14v6.5M8 20.5h8"/></svg>',
     young: '<svg viewBox="0 0 24 24"><circle cx="8" cy="6" r="2.8"/><path d="M3 20v-4.5a5 5 0 018.3-3.7"/><circle cx="16.5" cy="11.5" r="2.3"/><path d="M12.3 20v-1.2a4.2 4.2 0 018.4 0V20"/></svg>',
+    crash: '<svg viewBox="0 0 24 24"><path d="M3.2 18H1.8v-5l2.3-1.2 2.4-4.9h6.3l3 4.9 1.7 1.2v5h-1.3M7.9 18h3.7M9.4 6.9v4.9M4.1 11.8h11.7M18 7.6l1.4-3.4M19.8 11l3-1.6M20.2 14.6l2.8.8"/><circle cx="5.6" cy="18" r="2.3"/><circle cx="13.9" cy="18" r="2.3"/></svg>',
     warrant: '<svg viewBox="0 0 24 24"><path d="M9 4.5H6.5A1.5 1.5 0 005 6v13.5A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H15M9 3h6v3.5H9zM8.6 12.2l1.3 1.3 2.4-2.6M8.6 17l1.3 1.3 2.4-2.6M14.6 12.5h1.4M14.6 17.2h1.4"/></svg>',
     people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c0-3.4 2.6-5.6 6-5.6s6 2.2 6 5.6M16 5.2a3.2 3.2 0 010 5.9M17.6 14.4c2.1.7 3.4 2.5 3.4 5.1"/></svg>',
     fine: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg>', cuffs: '<svg viewBox="0 0 24 24"><path d="M8 13V6.4a1.5 1.5 0 013 0V11 4.5a1.5 1.5 0 013 0V11 6a1.5 1.5 0 013 0v8.6c0 3.7-2.2 6.1-5.6 6.1-2.7 0-4.1-1.2-5.3-3.4l-2.2-4c-.8-1.6 1.3-2.7 2.3-1.3L8 14.2"/></svg>',
@@ -42,7 +43,7 @@
   /* ---------- pages ---------- */
   var P = {};
   P.home = function () {
-    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drugs, CIR &amp; ODIR</span></a><a href="#fv" data-f="people">' + I.people + '<span>FV Workflow &amp; <span class="nw">1-9’s</span></span></a><a href="#ride" data-f="road">' + I.ride + '<span>E-scooters &amp; <span class="nw">e-bikes</span></span></a><a href="#drink" data-f="road">' + I.drink + '<span>Drink &amp; drug driving</span></a><a href="#young" data-f="people">' + I.young + '<span>Young offenders</span></a><a href="#warrant" data-f="power">' + I.warrant + '<span>Search warrant</span></a></div>';
+    var h = '<div class="tools"><a href="#rights" data-f="power">' + I.say + '<span>Rights and requirements</span></a><a href="#drive" data-f="road">' + I.drive + '<span>No Authority to Drive</span></a><a href="#offences" data-f="crime">' + I.off + '<span>Offences</span></a><a href="#drugs" data-f="drug">' + I.drug + '<span>Drugs, CIR &amp; ODIR</span></a><a href="#fv" data-f="people">' + I.people + '<span>FV Workflow &amp; <span class="nw">1-9’s</span></span></a><a href="#ride" data-f="road">' + I.ride + '<span>E-scooters &amp; <span class="nw">e-bikes</span></span></a><a href="#drink" data-f="road">' + I.drink + '<span>Drink &amp; drug driving</span></a><a href="#young" data-f="people">' + I.young + '<span>Young offenders</span></a><a href="#warrant" data-f="power">' + I.warrant + '<span>Search warrant</span></a><a href="#crash" data-f="road">' + I.crash + '<span>Crashes<br>(coming soon)</span></a></div>';
     var sv = S.saved.filter(function (i) { return BY[i]; }), rc = S.recent.filter(function (i) { return BY[i]; }).slice(0, 4);
     if (sv.length) h += '<h2 class="sec">Saved</h2><ul class="rows">' + sv.slice(0, 4).map(function (i) { return row(BY[i]); }).join("") + "</ul>";
     if (rc.length) h += '<div class="sh"><h2 class="sec">Recent</h2><button type="button" class="clr" data-do="forget" aria-label="Clear recent">Clear</button></div><ul class="rows">' + rc.map(function (i) { return row(BY[i]); }).join("") + "</ul>";
@@ -165,8 +166,17 @@
   P.cir = function () { return head("CIR &amp; ODIR", "Answer the questions to see if they can have a drug diversion notice.", I.drug) + tabs2("drugs", 1) + DIVERT.page(H, I, title, covered); };
   function flStep(k) { view.innerHTML = P[cur](); finish(cur); enter(k); var a = $(".ask"), n = view.querySelectorAll(".path li").length; window.scrollTo(0, a && n > 1 ? a.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 10 : 0); }
   function hit(id, f, i, t, s) { return '<ul class="rows ic1 hit"><li><a class="row" href="#' + id + '" data-f="' + f + '">' + badge(f, I[i]) + "<b>" + t + "</b><small>" + s + "</small></a></li></ul>"; }
-  var HIT = { drink: ["drink", "road", "drink", DDT, "The offence, the penalty and what to do next"], young: ["young", "people", "young", "Young offenders", "Which options are open before court"], cir: ["cir", "drug", "drug", "CIR &amp; ODIR", "Check if they can have one"], warrant: ["warrant", "power", "warrant", "Search warrant", "Checklist from briefing to paperwork, with the words to say"] };
+  var HIT = { drink: ["drink", "road", "drink", DDT, "The offence, the penalty and what to do next"], young: ["young", "people", "young", "Young offenders", "Which options are open before court"], cir: ["cir", "drug", "drug", "CIR &amp; ODIR", "Check if they can have one"], warrant: ["warrant", "power", "warrant", "Search warrant", "Checklist from briefing to paperwork, with the words to say"], crash: ["crash", "road", "crash", "Crashes (coming soon)", "The guide’s crash entries in one place"] };
   function hits(k) { return hit.apply(null, HIT[k]); }
+  /* Crashes: a holding page until the workflow is written. It lists what the guide already has */
+  var CRASH = [["What drivers must do", ["ss-fail-to-stop-to-render-assistance", "ss-fail-to-stop-after-damage-to-property", "ss-fail-to-report-accident", "ss-owner-must-identify-driver"]],
+    ["Breath and blood", ["ss-power-to-require-preliminary-breath-test-accompa", "ss-power-to-request-preliminary-breath-from-driver-", "ss-requirement-following-traffic-crash", "ss-blood-requirement", "ss-time-of-occurrence"]],
+    ["Offences", ["ss-dangerous-driving-causing-bodily-injury-gbh-or-d", "ss-careless-driving-causing-death-gbh-or-bodily-har", "ss-careless-driving", "ss-do-not-issue-infringement-notices-in-the-followi"]],
+    ["Crashes involving police", ["ss-police-crashes"]]];
+  P.crash = function () {
+    return head("Crashes", "Coming soon. This guide is being written.", I.crash) + '<div class="card"><div class="nx stp"><h2>' + I.note + 'What it will cover</h2><ul><li>What to do at the scene</li><li>When you can take blood</li><li>What makes a crash serious</li><li>When Major Crash (MCIS) gets involved, and how to contact them</li></ul></div></div><p class="foot">Until then, these guide entries cover crashes.</p>' +
+      CRASH.map(function (g) { return '<h2 class="sec">' + H(g[0]) + '</h2><ul class="rows">' + g[1].map(function (i) { return row(BY[i]); }).join("") + "</ul>"; }).join("") + hits("drink");
+  };
   /* Search warrant: ticks live in S.w and lapse 12 hours after the last change */
   function wst() { return S.w = WARRANT.fresh(S.w, Date.now()); }
   P.warrant = function () { return head("Search warrant", "Tick off each step as you go. Words to say are in quote marks.", I.warrant) + WARRANT.page(H, I, title, FLOW.liner(H, covered), FLOW.links, wst()); };
@@ -256,6 +266,7 @@
     if (/drink|drunk|\bdui\b|\bbac\b|breath|\brbt\b|oral fluid|drug driv|0\.0\d|disqualification notice|\bdn\b/.test(w)) h += hits("drink");
     if (/young|juvenile|\bkids?\b|child offend|caution|\bjjt\b|juvenile justice|schedule [12]\b|scheduled? off|diversion/.test(w)) h += hits("young");
     if (/\bcirs?\b|\bodirs?\b|intervention|diversion|cannabis/.test(w)) h += hits("cir");
+    if (/\b(crash(es)?|accidents?|collision|mcis|major crash|hit (and|&) run)\b/.test(w)) h += hits("crash");
     if (/^(?!.*\b(arrest|entry|bench)\b).*warrant|search of (a )?(house|place|premises)|house search|\bs ?\.?(31|42|43|44|45) ?cia\b/.test(w)) h += hits("warrant");
     if (/\b1(?: ?(?:-|–|to) ?| )9|coerci|risk identif|fv information/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#fv19" data-f="people">' + badge("people") + '<b>1-9’s</b><small>Answer the questions and copy the text</small></a></li></ul>';
     if (/^(caution|rights?|read .*rights)/.test(w)) h += '<ul class="rows ic1 hit"><li><a class="row" href="#rights" data-f="power">' + badge("power", I.say) + '<b>Rights and requirements</b><small>Large text to read from</small></a></li></ul>';
@@ -298,7 +309,7 @@
   /* ---------- routing ---------- */
   function enter(k) { view.removeAttribute("data-in"); clearTimeout(enter.t); if (k !== "launch") document.documentElement.classList.remove("launch"); if (!k) return; void view.offsetWidth; view.setAttribute("data-in", k); enter.t = setTimeout(function () { view.removeAttribute("data-in"); document.documentElement.classList.remove("launch"); }, 900); }
   function finish(h) {                                       /* colour of the page, emphasis, progress bar */
-    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people", ride: "road", rideguide: "road", drink: "road", drinkguide: "road", young: "people", youngsch: "people", cir: "drug", warrant: "power" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
+    var id = h.replace(/^say-/, ""), f = { rights: "power", drive: "road", offences: "crime", drugs: "drug", fv: "people", fv19: "people", ride: "road", rideguide: "road", drink: "road", drinkguide: "road", young: "people", youngsch: "people", cir: "drug", warrant: "power", crash: "road" }[h] || (h !== id ? "power" : "") || (BY[id] ? FAM[BY[id].c] : "") || FAM[C.findIndex(function (c) { return c.id === h; })] || "";
     view.setAttribute("data-f", f); if (/^ch-|^ss-/.test(h) || h === "drive") dress($("#doc") || $(".desc")); if (h !== id) joiners($(".say")); if (h === "fv" || h === "ride" || h === "rideguide" || FL[h] || h === "drinkguide" || h === "warrant") view.querySelectorAll(".nx").forEach(dress); if (h === "fv19") view.querySelectorAll(".det").forEach(grow);
     var pe = $(".card .pe"); if (pe) wrap(pe, FIG, "em.r, a, h2, .fl", function () { return "fig"; }); prog();
   }

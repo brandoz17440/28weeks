@@ -6,6 +6,7 @@ Phone app for the 28 Weeks Of Legislation field guide (V17.0, 04/11/2026). Not e
 - Searches the whole guide by word, section (`s.68 CIA`), drug or infringement code (`703`). Common slang and misspellings work.
 - Drink & drug driving, Young offenders, CIR & ODIR: questions that lead to the offence, penalty and next steps, the options open before court, or whether a person can have a drug diversion notice.
 - Search warrant: a tick-off checklist from the briefing to the paperwork, with the words to say on camera. Ticks stay on the phone for 12 hours. No names, addresses or notes are kept.
+- Crashes (coming soon): a holding page that lists the guide's crash entries until the workflow is written.
 - Offence cards: penalty, infringement and arrest for 248 offences.
 - Rights and requirements: caution, s.28, s.30, s.31, s.70, s.72, s.137/138, breath test requirements and orders in large text.
 - No Authority to Drive: questions that lead to one of the 29 field guide outcomes.
