@@ -2,7 +2,7 @@
    Change VERSION on every release. Phones then download the new files and offer an Update button.
    about.md is the exception: the app checks for a new copy whenever there is signal, so edits to it need no release. */
 "use strict";
-var VERSION = "28w-2026-12-30a";
+var VERSION = "28w-2026-12-30b";
 var FILES = ["./", "index.html", "css/app.css", "js/search.js", "js/fv.js", "js/ride.js", "js/flow.js", "js/drink.js", "js/young.js", "js/divert.js", "js/warrant.js", "js/app.js", "data/guide.json", "about.md", "manifest.webmanifest", "fonts/atkinson-hyperlegible-next.woff2", "fonts/montserrat-800-title.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES.map(function (u) { return new Request(u, { cache: "reload" }); })); }));
