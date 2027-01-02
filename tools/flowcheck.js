@@ -10,7 +10,7 @@ function texts(o){return [o.hd[2],...o.cards.filter(Boolean).flatMap(c=>[c.p,...
 function common(o,x){
   if(o.hd.length!==3||o.hd.some(t=>!t))fail('heading',x);
   const cs=o.cards.filter(Boolean);cs.forEach(c=>{if(!c.h)fail('card without a heading',x);(c.l||[]).filter(Boolean).forEach(l=>{if(!ids.has(l))fail('link '+l,x)});if(!(c.u||[]).length&&!(c.f||[]).length&&!c.p&&!(c.l||[]).filter(Boolean).length)fail('empty card '+c.h,x);(c.f||[]).forEach(y=>{if(!y[2])fail('row '+y,x)})});
-  texts(o).concat(o.hd,cs.flatMap(c=>[c.h,c.yn||'x',...(c.f||[]).flatMap(y=>[y[0],y[2]])])).forEach(t=>{if(typeof t!=='string'||!t.trim()||/undefined|\bnull\b|NaN|—|\bfalse\b/.test(t))fail('text '+t,x);for(const m of t.matchAll(/\{([^}]+)\}/g)){refs.add(m[1]);if(!/^(s|r|cl)\.\d/.test(m[1]))fail('section '+m[1],x)}});
+  texts(o).concat(o.hd,cs.flatMap(c=>[c.h,c.yn||'x',...(c.f||[]).flatMap(y=>[y[0],y[2]])])).forEach(t=>{if(typeof t!=='string'||!t.trim()||/undefined|\bnull\b|NaN|—|\bfalse\b/.test(t))fail('text '+t,x);for(const m of t.matchAll(/\{([^}]+)\}/g)){refs.add(m[1]);if(!/^((s|r)\d|cl\.\d)/.test(m[1]))fail('section '+m[1],x)}});
 }
 function walk(F,x,leaf,reads){
   const k=F.next(x);if(!k)return leaf(x);const a=F.ask(k,x);let vals;
@@ -22,7 +22,7 @@ function walk(F,x,leaf,reads){
 }
 /* ---- drink and drug driving ---- */
 const money=s=>s.replace(/[$,\s]/g,'').split(/to|-/).map(Number);
-function cell(id,row,col){const h=BY[id].h,tr=[...h.matchAll(/<tr>(.*?)<\/tr>/gs)].map(m=>[...m[1].matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/gs)].map(c=>strip(c[1]).trim()));const r=tr.find(r=>r[0]&&r[0].replace(/\s*\(s\.64C.*$/,'')===row);return r&&r[col]}
+function cell(id,row,col){const h=BY[id].h,tr=[...h.matchAll(/<tr>(.*?)<\/tr>/gs)].map(m=>[...m[1].matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/gs)].map(c=>strip(c[1]).trim()));const r=tr.find(r=>r[0]&&r[0].replace(/\s*\(s64C.*$/,'')===row);return r&&r[col]}
 const A='ss-penalty-table-court-penalties-for-drink-driving-',B='ss-penalty-table-court-penalties-for-drink-drug-dri';
 const BANDS=[[50,70,'≥ 0.05 but < 0.07'],[70,80,'≥ 0.07 but < 0.08'],[80,90,'≥ 0.08 but < 0.09'],[90,110,'≥ 0.09 but < 0.11'],[110,130,'≥ 0.11 but < 0.13'],[130,150,'≥ 0.13 but < 0.15']];
 let compared=0;
@@ -55,7 +55,7 @@ walk(D,{},x=>{paths++;const o=D.out(x);common(o,x);const id=x.what==='res'||x.wh
 const nd=paths;const miss=Object.keys(D.OFF).filter(k=>!seen[k]);if(miss.length)fail('offences no path reaches '+miss,{});
 /* fines the guide gives in penalty units */
 const T=(o,h)=>{const p=o.pen(0)[h];return p};
-[['ba','ss-fail-to-comply-with-requirement-to-provide-sampl',/no less than (\d+) PU \(\$\d+\) and no more than (\d+) ?PU/g],['pre','ss-offence-for-failing-to-provide-preliminary-breat',/No less than (\d+) PU \(\$\d+\) or more than (\d+) ?PU/g],['as','ss-driving-whilst-drug-impaired',/Not less than (\d+) ?PU \(\$\d+\), not more than (\d+) ?PU/g]].forEach(([k,id,re])=>{const g=PU(id,re),o=D.OFF[k],w=['n','1','2'].slice(0,g.length).map(h=>T(o,h));compared+=g.length;if(!g.length||g.some((q,i)=>q[0]!==w[i][0]||q[1]!==w[i][1]))fail('guide penalty units '+k+' '+JSON.stringify(g)+' '+JSON.stringify(w),{})});
+[['ba','ss-fail-to-comply-with-requirement-to-provide-sampl',/no less than (\d+) PU \(\$[\d,]+\) and no more than (\d+) ?PU/g],['pre','ss-offence-for-failing-to-provide-preliminary-breat',/No less than (\d+) PU \(\$[\d,]+\) or more than (\d+) ?PU/g],['as','ss-driving-whilst-drug-impaired',/Not less than (\d+) ?PU \(\$[\d,]+\), not more than (\d+) ?PU/g]].forEach(([k,id,re])=>{const g=PU(id,re),o=D.OFF[k],w=['n','1','2'].slice(0,g.length).map(h=>T(o,h));compared+=g.length;if(!g.length||g.some((q,i)=>q[0]!==w[i][0]||q[1]!==w[i][1]))fail('guide penalty units '+k+' '+JSON.stringify(g)+' '+JSON.stringify(w),{})});
 /* readings typed by an officer */
 [['0.085',85],['.085',85],['0.08',80],['085',85],['0,062',62],['0',0],['0.000',0],['.15',150],['0.2',null],['185',185],['8.5',null],['85',null],['abc',null],['',null],['1.2',null],['0.700',null]].forEach(([t,n])=>{if(FLOW.reading(t)!==n)fail('reading '+t+' gave '+FLOW.reading(t),{})});
 
@@ -82,8 +82,8 @@ paths=0;walk(V,{},x=>{paths++;const o=V.out(x);common(o,x);const t=o.hd[1],h=x.h
   const wc=x.use==='yes'&&can&&x.age!=='u14'&&x.amt!=='gt'&&!Object.keys(h).length,wo=x.use==='yes'&&!can&&x.item!=='plt'&&x.age==='ad'&&x.amt!=='gt'&&!Object.keys(h).length;
   if(cir!==!!wc)fail('CIR '+t,x);if(od!==!!wo)fail('ODIR '+t,x);
 });const nv=paths;
-const drugT=strip(BY['ss-eligible-drug-quantities'].h);[['Heroin',/Heroin – ([\d.]+g)/],['Methylamphetamine',/Methamphetamine – ([\d.]+g)/],['Cocaine',/Cocaine – ([\d.]+g)/]].forEach(([n,re])=>{if(V.quarter(n).replace(' ','')!==re.exec(drugT)[1])fail('ODIR limit '+n,{})});
-const pre=strip(BY['ss-presumption-of-sell-supply'].h);[['Amphetamine',/ Amphetamine – ([\d.]+)g/],['Cocaine',/Cocaine - ([\d.]+)g/],['Heroin',/Heroin - ([\d.]+)g/],['Methylamphetamine',/Methylamphetamine - ([\d.]+)g/],['Opium',/Opium - ([\d.]+)g/]].forEach(([n,re])=>{if(V.AMT.find(a=>a[0]===n)[1]!==+re.exec(pre)[1])fail('Schedule V '+n,{})});
+const drugT=strip(BY['ss-eligible-drug-quantities'].h);[['Heroin',/Heroin - ([\d.]+g)/],['Methylamphetamine',/Methamphetamine - ([\d.]+g)/],['Cocaine',/Cocaine - ([\d.]+g)/]].forEach(([n,re])=>{if(V.quarter(n).replace(' ','')!==re.exec(drugT)[1])fail('ODIR limit '+n,{})});
+const pre=strip(BY['ss-presumption-of-sell-supply'].h);[['Amphetamine',/ Amphetamine - ([\d.]+)g/],['Cocaine',/Cocaine - ([\d.]+)g/],['Heroin',/Heroin - ([\d.]+)g/],['Methylamphetamine',/Methylamphetamine - ([\d.]+)g/],['Opium',/Opium - ([\d.]+)g/]].forEach(([n,re])=>{if(V.AMT.find(a=>a[0]===n)[1]!==+re.exec(pre)[1])fail('Schedule V '+n,{})});
 /* the quick guide and the list page */
 const I=new Proxy({},{get:()=>'<svg></svg>'}),H=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),TT=i=>{if(!BY[i])fail('title '+i,{});return BY[i]?BY[i].t:''};
 const g=D.guide(H,I,TT,()=>true),y=Y.lists(H,I,TT,()=>true,'');for(const m of (g+y).matchAll(/href="#([^"]+)"/g))if(!ids.has(m[1]))fail('guide link '+m[1],{});if(/undefined|NaN|\{|\}/.test((g+y).replace(/<[^>]+>/g,'')))fail('guide text',{});

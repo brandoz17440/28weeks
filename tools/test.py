@@ -23,7 +23,7 @@ with sync_playwright() as p:
     # pinch and double tap must not zoom; motion must run, finish, never widen the page, and stop when Reduce Motion is on
     for rm in ('no-preference','reduce'):
         cx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion=rm,service_workers='block'); pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); cd=cx.new_cdp_session(pg); seen=[]
-        for sel in ('.tools a >> nth=1','.opts button >> nth=2','.opts button >> nth=0','.path button >> nth=0','.tabs a >> nth=1','.rows a >> nth=7','.rows a >> nth=9','#back','#back','.tabs a >> nth=2','.tabs a >> nth=0'):
+        for sel in ('.tools a[href="#drive"]','.opts button >> nth=2','.opts button >> nth=0','.path button >> nth=0','.tabs a >> nth=1','.rows a >> nth=7','.rows a >> nth=9','#back','#back','.tabs a >> nth=2','.tabs a >> nth=0'):
             pg.click(sel); pg.wait_for_timeout(60); seen.append(pg.evaluate("[document.getAnimations().filter(a=>a.playState==='running').length,document.documentElement.scrollWidth>innerWidth]"))
         pg.wait_for_timeout(1100); print('motion',rm,'running after each tap',[x[0] for x in seen],'too wide',any(x[1] for x in seen),'left running',pg.evaluate("document.getAnimations().length"))
         if rm=='reduce':
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     for vw,sz in ((320,'xl'),(390,None)):
         cx=b.new_context(viewport={'width':vw,'height':760},service_workers='block'); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools')
         if sz: pg.evaluate("document.documentElement.setAttribute('data-size','xl')")
-        w=lambda: pg.evaluate("document.documentElement.scrollWidth>innerWidth"); wide=0; got=[]; pg.click('.tools a:nth-child(6)'); links=set()
+        w=lambda: pg.evaluate("document.documentElement.scrollWidth>innerWidth"); wide=0; got=[]; pg.click('.tools a[href="#ride"]'); links=set()
         for r in rides:
             for x in r:
                 if x.startswith('t:'):
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     for vw,sz in ((320,'xl'),(390,None)):
         cx=b.new_context(viewport={'width':vw,'height':760},service_workers='block',permissions=['clipboard-read','clipboard-write']); pg=cx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); pg.goto('http://127.0.0.1:8123/#home'); pg.wait_for_selector('.tools')
         if sz: pg.evaluate("document.documentElement.setAttribute('data-size','xl')")
-        w=lambda: pg.evaluate("document.documentElement.scrollWidth>innerWidth"); wide=0; tile=pg.inner_text('.tools a:nth-child(5)'); pg.click('.tools a:nth-child(5)'); wide+=w(); pg.click('.seg.two a >> nth=1'); pg.wait_for_selector('.opts.yn'); wide+=w()
+        w=lambda: pg.evaluate("document.documentElement.scrollWidth>innerWidth"); wide=0; tile=pg.inner_text('.tools a[href="#fv"]'); pg.click('.tools a[href="#fv"]'); wide+=w(); pg.click('.seg.two a >> nth=1'); pg.wait_for_selector('.opts.yn'); wide+=w()
         pg.click('[data-f19now=yes]'); pg.fill('[data-f19d=now]','Suspect threatened the victim'); wide+=w(); pg.click('#f19go')
         blocked=pg.is_disabled('#f19go'); pg.click('label:has([data-f19="1"])'); pg.fill('[data-f19d="1"]','Two years ago, not reported'); pg.click('label:has([data-f19="6"])'); kept=pg.input_value('[data-f19d="1"]'); wide+=w(); pg.click('#f19go')
         pg.click('label:has([data-f19="0"])'); pg.click('label:has([data-f19=none])'); only=pg.locator('.f19 input:checked').count(); wide+=w(); pg.click('#f19go')
@@ -93,5 +93,5 @@ with sync_playwright() as p:
     pg.close(); cx.set_offline(True); srv.shutdown(); srv.server_close()
     pg=cx.new_page(); pg.goto('http://127.0.0.1:8123/#drugs'); pg.wait_for_selector('#dl li'); pg.fill('#q','s.70 cia'); pg.wait_for_timeout(300)
     print('offline search:',pg.evaluate("[...document.querySelectorAll('.row b')].slice(0,3).map(x=>x.textContent)"),pg.evaluate("document.fonts.check('16px \"Atkinson Hyperlegible Next\"')"))
-    pg.click('.rows a'); pg.wait_for_timeout(200); pg.click('[data-do=save]'); pg.reload(); pg.wait_for_selector('.acts'); print('saved survives reload:',pg.inner_text('[data-do=save]')); pg.click('#back'); pg.wait_for_timeout(200); print('back returns to:',pg.evaluate('location.hash'))
+    pg.click('.rows a'); pg.wait_for_timeout(200); pg.click('[data-do=save]'); pg.reload(); pg.wait_for_selector('.acts'); print('saved survives reload:',pg.get_attribute('[data-do=save]','aria-pressed')); pg.click('#back'); pg.wait_for_timeout(200); print('back returns to:',pg.evaluate('location.hash'))
     b.close()

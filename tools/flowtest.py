@@ -7,7 +7,7 @@ W = [('drink', 'pre bre =0.06', 'Require a breath analysis'), ('drink', 'pre bre
      ('drink', 'imp alc', 'Require breath for analysis, or blood'), ('drink', 'imp dru', 'Require a driver assessment'), ('drink', 'ref pb n', 'Refused or failed a preliminary test'), ('drink', 'ref ba warn', 'Refused after a crash that killed or injured someone'), ('drink', 'ref ba not a', 'Refused or failed to give breath or blood, or to accompany'), ('drink', 'ref as 2', 'Refused or failed a driver assessment, or its blood sample'), ('drink', 'ref ofl zero 1', 'Refused or failed to give oral fluid or blood, or to accompany'),
      ('young', 'u10', 'No charge'), ('young', '10 no none yes', 'Consider a caution first'), ('young', '14 ?robbery s2:cc392', 'No caution and no JJT'), ('young', '16 ?knife w:wa6A(1) none dk', 'Consider a JJT referral'), ('young', '16 no many inf no', 'Consider an infringement'), ('young', '14 no many no no', 'Court is open to you'), ('young', '16 n:mda6(2) many cir yes', 'Consider a CIR'),
      ('cir', 'no', 'No CIR or ODIR'), ('cir', 'yes can le ad t:', 'You may give a CIR'), ('cir', 'yes can le yp t:two', 'No CIR'), ('cir', 'yes can gt ad', 'No CIR'), ('cir', 'yes oth wt ?ice Methylamphetamine le ad t:', 'You may give an ODIR'), ('cir', 'yes oth tab gt ad', 'No ODIR'), ('cir', 'yes syn ad t:odir,viol', 'No ODIR'), ('cir', 'yes gear yp', 'No ODIR'), ('cir', 'yes plt', 'No CIR or ODIR')]
-TILE = {'drink': 7, 'young': 8}
+TILE = {'drink': 'drink', 'young': 'young'}
 def go(pg, acts, wide):
     for a in acts.split():
         if a.startswith('='): pg.fill('#flr', a[1:]); pg.press('#flr', 'Enter')
@@ -25,8 +25,8 @@ with sync_playwright() as p:
         wide, wrong, dead, seen = [], [], [], set()
         for r, acts, want in W:
             pg.evaluate("location.hash='home'"); pg.wait_for_selector('.tools')
-            if r in TILE: pg.click(f'.tools a:nth-child({TILE[r]})')
-            else: pg.click('.tools a:nth-child(4)'); pg.click('.seg.two a:nth-child(2)')
+            if r in TILE: pg.click(f'.tools a[href="#{TILE[r]}"]')
+            else: pg.click('.tools a[href="#drugs"]'); pg.click('.seg.two a:nth-child(2)'); pg.wait_for_function("location.hash==='#cir' && document.querySelector('.seg.two a[aria-current]').getAttribute('href')==='#cir'")
             pg.wait_for_selector('.seg.two'); s = pg.query_selector('#flnew')
             if s: s.click()
             go(pg, acts, wide); got = pg.inner_text('.out b')
@@ -45,4 +45,4 @@ with sync_playwright() as p:
         if w == 390: print('  list:', f, '//', f2, '\n  search:', hits)
         cx.close()
     cx = b.new_context(viewport={'width': 390, 'height': 780}); pg = cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(900); pg.reload(); pg.wait_for_selector('.tools'); cx.set_offline(True); pg.reload(); pg.wait_for_selector('.tools')
-    pg.click('.tools a:nth-child(7)'); go(pg, 'res =0.09 none n', []); print('no signal:', pg.inner_text('.out b'), pg.evaluate("caches.keys()")); b.close()
+    pg.click('.tools a[href="#drink"]'); go(pg, 'res =0.09 none n', []); print('no signal:', pg.inner_text('.out b'), pg.evaluate("caches.keys()")); b.close()

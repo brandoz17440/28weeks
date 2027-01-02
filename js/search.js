@@ -46,7 +46,7 @@ var Search = (function () {
   }
   function at(hay, needle, from) {               /* match at the start of a word */
     var k = hay.indexOf(needle, from || 0);
-    while (k > 0 && /[a-z0-9]/.test(hay[k - 1]) && /[a-z0-9]/.test(needle[0])) k = hay.indexOf(needle, k + 1);
+    while (k > 0 && /[a-z0-9]/.test(hay[k - 1]) && /[a-z0-9]/.test(needle[0]) && !(/\d/.test(needle[0]) && /(^|[^a-z0-9])[sr]$/.test(hay.slice(Math.max(0, k - 2), k)))) k = hay.indexOf(needle, k + 1);
     return k;
   }
   function whole(hay, w) { var k = at(hay, w); while (k > -1 && /[a-z0-9]/.test(hay[k + w.length] || "")) k = at(hay, w, k + 1); return k; }
@@ -69,7 +69,11 @@ var Search = (function () {
     }
     return null;
   }
-  function section(q) {                           /* "s.68 CIA", "section 128(3)", "r265", "378 cc" */
+  function tidy(q) {                              /* "$36000" -> "$36,000", "s128CIA" -> "s128 CIA" */
+    q = norm(q).replace(/\$(\d{4,})(?![\d,])/g, function (m, n) { return "$" + n.replace(/\B(?=(\d{3})+$)/g, ","); });
+    return q.replace(/^((?:s|r)?\.? ?\d+[a-z]*?)([a-z]{2,5})$/, function (m, n, a) { var k = new RegExp("(^|[^a-z0-9])[sr]?" + m.replace(/^[sr]?\.? ?/, "") + "(?![a-z0-9])"); return act(a) && !idx.some(function (d) { return k.test(d.x) || k.test(d.r); }) ? n + " " + a : m; });
+  }
+  function section(q) {                           /* "s68 CIA", "s.68 CIA", "section 128(3)", "r265", "378 cc" */
     var m = /^(?:(ss?|sec|section|sections|r|reg|regulation)\.?\s*)(\d+[a-z]{0,5})((?:\s?\([0-9a-z]+\))*)(.*)$/.exec(q), a;
     if (m) { a = act(m[4].replace(/^[\s,]*(?:of the|of)?\s*/, "").replace(/^(?:[+&,]|to|and|or)[^a-z]*(?:\([0-9a-z]+\)|\d+[a-z]*)*\s*/, "")); return { k: /^r/.test(m[1]) ? "r" : "s", n: m[2], p: m[3].replace(/\s/g, ""), a: a || "" }; }
     m = /^(\d+[a-z]{0,5})((?:\([0-9a-z]+\))*)\s+(.+)$/.exec(q);
@@ -81,7 +85,7 @@ var Search = (function () {
     var inRef = new RegExp("(^|[^0-9a-z.])" + n + "(?![0-9a-z])"), cite = new RegExp("(^|[^a-z])" + k + n + "(?![0-9a-z])", "g");
     idx.forEach(function (d) {
       if (d.log) return; var sc = 0, p = -1, m;
-      if (inRef.test(d.r.replace(/s\.|r\./g, " ")) && (!a || d.r.indexOf(a) > -1) && !(s.k === "r" && !/r\./.test(d.r))) { sc += 100; if (s.p && d.r.replace(/ /g, "").indexOf(s.n + s.p) > -1) sc += 40; }
+      if (inRef.test(d.r.replace(/\b[sr]\.?(?=\d)/g, " ")) && (!a || d.r.indexOf(a) > -1) && !(s.k === "r" && !/\br\.?\d/.test(d.r))) { sc += 100; if (s.p && d.r.replace(/ /g, "").indexOf(s.n + s.p) > -1) sc += 40; }
       cite.lastIndex = 0;
       while ((m = cite.exec(d.x))) {
         var tail = d.x.slice(m.index, m.index + 64);
@@ -108,7 +112,7 @@ var Search = (function () {
     return T;
   }
   function run(q) {
-    var r = go(norm(q)), f; if (r.list.length && !r.loose || r.sec) return r;
+    q = tidy(q); var r = go(q), f; if (r.list.length && !r.loose || r.sec) return r;
     f = norm(q).split(" ").map(function (w) { return /^[a-z]+$/.test(w) && !STOP[w] && !idx.some(function (d) { return at(d.x, w) > -1 || at(d.t, w) > -1; }) ? near(w) : w; }).join(" ");
     if (f !== norm(q)) { var n = go(f); if (n.list.length) { n.fixed = f; return n; } }
     return r;
@@ -148,7 +152,7 @@ var Search = (function () {
   }
   function sort(l) { return l.sort(function (a, b) { return b.s - a.s || a.i - b.i; }); }
   function html(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-  function rx(words) { var w = words.filter(Boolean).map(function (x) { return esc(x).replace(/'/g, "['’]"); }).sort(function (a, b) { return b.length - a.length; }); return w.length ? new RegExp("(^|[^A-Za-z0-9])(" + w.join("|") + ")", "gi") : null; }
+  function rx(words) { var w = words.filter(Boolean).map(function (x) { return esc(x).replace(/'/g, "['’]"); }).sort(function (a, b) { return b.length - a.length; }); return w.length ? new RegExp("(^|[^A-Za-z0-9])((?:[sr](?=\\d))?(?:" + w.join("|") + "))", "gi") : null; }
   function mark(s, words) { var r = rx(words); s = html(s); return r ? s.replace(r, "$1<mark>$2</mark>") : s; }
   function snip(hit) {
     var raw = idx[hit.i].raw, p = hit.p; if (p < 0) return raw.slice(0, 120) + (raw.length > 120 ? "…" : "");

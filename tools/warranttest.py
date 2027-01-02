@@ -9,7 +9,7 @@ with sync_playwright() as p:
         if size: pg.add_init_script("var o=JSON.parse(localStorage.getItem('28w')||'{}');o.size='xl';localStorage.setItem('28w',JSON.stringify(o))")
         pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); wide, dead, links = [], [], set()
         T = lambda: pg.evaluate("Object.keys(((JSON.parse(localStorage.getItem('28w'))||{}).w||{t:{}}).t).length")
-        pg.click('.tools a:nth-child(9)'); pg.wait_for_selector('.wb')
+        pg.click('.tools a[href="#warrant"]'); pg.wait_for_selector('.wb')
         for way in 'kf':
             pg.click('.ws [data-wat="1"]'); pg.click(f'[data-wway={way}]'); assert pg.get_attribute(f'[data-wway={way}]', 'aria-pressed') == 'true'
             for i in range(9):
@@ -41,4 +41,4 @@ with sync_playwright() as p:
         cx.close()
     # the clock moves, and the page works with no signal
     cx = b.new_context(viewport={'width': 390, 'height': 780}); pg = cx.new_page(); pg.goto('http://127.0.0.1:8123/'); pg.wait_for_selector('.tools'); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(900); pg.reload(); pg.wait_for_selector('.tools'); cx.set_offline(True); pg.reload(); pg.wait_for_selector('.tools')
-    pg.click('.tools a:nth-child(9)'); pg.click('.ws [data-wat="3"]'); pg.evaluate("document.querySelectorAll('[data-ck]').forEach(x=>x.textContent='old')"); pg.wait_for_timeout(5400); print('no signal:', pg.evaluate("[...document.querySelectorAll('[data-ck]')].map(x=>x.textContent)"), pg.evaluate("caches.keys()")); b.close()
+    pg.click('.tools a[href="#warrant"]'); pg.click('.ws [data-wat="3"]'); pg.evaluate("document.querySelectorAll('[data-ck]').forEach(x=>x.textContent='old')"); pg.wait_for_timeout(5400); print('no signal:', pg.evaluate("[...document.querySelectorAll('[data-ck]')].map(x=>x.textContent)"), pg.evaluate("caches.keys()")); b.close()
