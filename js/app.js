@@ -1,7 +1,7 @@
 /* 28 Weeks Of Legislation: views, saved entries and the tools. Guide text lives in data/guide.json. FV Workflow rules and the 1-9's live in js/fv.js, e-scooters and e-bikes in js/ride.js, drink and drug driving in js/drink.js, young offenders in js/young.js, CIR & ODIR in js/divert.js. The last three share js/flow.js. */
 "use strict";
 (function () {
-  var BUILD = "2027-01-02a";
+  var BUILD = "2027-01-02b";
   var $ = function (s, r) { return (r || document).querySelector(s); }, view = $("#view"), q = $("#q"), G, E, C, BY = {}, words = null, query = "", fwd = false, move = "", pos = {}, cur = "", ticks = {}, steps = [];
   var H = Search.html;
   var S = { saved: [], recent: [] };
